@@ -118,6 +118,28 @@ body {
   font-family: 'Inter', sans-serif;
 }
 
+.teaser-figure {
+  margin: 0;
+}
+
+.teaser-figure img {
+  display: block;
+  width: 100%;
+  height: 520px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 8px;
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--border-color);
+  background: #000;
+}
+
+.teaser-figure figcaption {
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-top: 1rem;
+}
+
 
 /* Publication Content Styling */
 .publication-title {
@@ -126,6 +148,7 @@ body {
     color: var(--text-primary) !important;
     margin-bottom: 2rem !important;
     line-height: 1.1 !important;
+    overflow-wrap: break-word;
 }
 
 .publication-banner {
@@ -346,10 +369,260 @@ body {
   font-size: 1.1rem;
   line-height: 1.8;
   color: var(--text-secondary);
+  overflow-wrap: break-word;
 }
 
 .content.has-text-justified p {
   margin-bottom: 1.5rem;
+}
+
+/* Project Page Sections */
+.project-section {
+  background: var(--background-primary);
+}
+
+.project-section.is-soft {
+  background: var(--background-secondary);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.section-lead {
+  max-width: 900px;
+  margin: 0 auto 2rem;
+}
+
+.project-section .column > .title.is-3:not(.has-text-centered)::after {
+  left: 0;
+  transform: none;
+}
+
+.paper-figure {
+  margin: 1.5rem 0 0;
+}
+
+.paper-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  background: var(--background-primary);
+}
+
+.paper-figure figcaption {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-align: center;
+  margin-top: 0.85rem;
+}
+
+.wide-figure {
+  margin-top: 2rem;
+}
+
+.compact-figure {
+  margin-top: 0;
+}
+
+.subsection-title {
+  color: var(--text-primary);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 0 0 1rem;
+}
+
+.exit-update-figure img {
+  width: 78%;
+  max-height: 500px;
+  object-fit: contain;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.dataset-figure img {
+  max-height: 980px;
+  object-fit: contain;
+}
+
+.long-figure img {
+  width: auto;
+  max-width: 100%;
+  max-height: 900px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.component-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+
+.component-item {
+  background: var(--background-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.component-item .paper-figure {
+  margin-top: 0;
+}
+
+.component-item h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 1rem 0 0.5rem;
+}
+
+.component-item p {
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 2rem;
+}
+
+.metric-item {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.25rem;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.metric-value {
+  display: block;
+  color: var(--primary-color);
+  font-size: 1.8rem;
+  line-height: 1.2;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.metric-label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-sm);
+  margin-top: 1rem;
+}
+
+.paper-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+  font-size: 0.95rem;
+}
+
+.paper-table th,
+.paper-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.paper-table th:first-child,
+.paper-table td:first-child {
+  text-align: left;
+  font-weight: 700;
+}
+
+.paper-table thead th {
+  color: var(--text-primary);
+  background: var(--background-accent);
+  font-weight: 700;
+}
+
+.paper-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table-note {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  padding: 1rem;
+  border-top: 1px solid var(--border-color);
+  margin: 0;
+}
+
+.result-subsection + .result-subsection {
+  margin-top: 3rem;
+}
+
+.result-subsection .subsection-title {
+  text-align: left;
+}
+
+.detailed-table {
+  min-width: 1040px;
+  font-size: 0.86rem;
+}
+
+.benchmark-result-table {
+  min-width: 1180px;
+}
+
+.detailed-table th,
+.detailed-table td {
+  padding: 0.65rem 0.75rem;
+}
+
+.detailed-table td[rowspan] {
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.elevator-result-table td[rowspan] + td {
+  font-weight: 700;
+  text-align: left;
+}
+
+.detailed-table .scene-end td {
+  border-bottom: 2px solid var(--border-color);
+}
+
+.detailed-table strong {
+  color: inherit;
+}
+
+.elevator-result-table .best-value,
+.benchmark-result-table strong {
+  color: var(--primary-color);
+}
+
+.result-chart-figure {
+  margin-top: 2rem;
+}
+
+.result-chart-figure img {
+  max-height: 420px;
+  object-fit: contain;
 }
 
 /* Footer Improvements */
@@ -497,9 +770,33 @@ code {
   .teaser .hero-body {
     padding: 1rem;
   }
+
+  .teaser-figure img {
+    height: 320px;
+  }
   
   .content.has-text-justified {
     font-size: 1rem;
+    text-align: left !important;
+  }
+
+  .component-grid,
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .component-item,
+  .metric-item {
+    padding: 1rem;
+  }
+
+  .metric-value {
+    font-size: 1.55rem;
+  }
+
+  .paper-figure figcaption {
+    font-size: 0.9rem;
+    text-align: left;
   }
 }
 
@@ -544,10 +841,6 @@ code {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.hero, .section {
-  animation: fadeInUp 0.6s ease-out;
 }
 
 /* Improved focus states for accessibility */

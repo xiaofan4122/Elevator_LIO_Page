@@ -1,0 +1,49 @@
+\begin{table*}[t]
+\centering
+\caption{Terminal vertical errors of Elevator-LIO variants.}
+\label{tab:ours_detailed_results}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2} % 稍微加高行间距，更美观
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X *{6}{>{\centering\arraybackslash}X}}
+\toprule
+\textbf{Scene} & \textbf{Sequence} & \makecell{\textbf{Elev. Segs.} \\ \textbf{(Det./GT)}} & \makecell{\textbf{Elev. } \\ \textbf{Ratio (\%)}} & \makecell{\textbf{Length} \\ \textbf{(m)}} & \makecell{\textbf{w/o } \\ \textbf{ZUPT (m)}} & \makecell{\textbf{w } \\ \textbf{Reset (m)}} & \makecell{\textbf{Full} \\ \textbf{(m)}} \\
+\midrule
+
+% Office 场景
+\multirow{9}{*}{Office} 
+& Office1 & 2/2 & 29.2 & 26.4  & 0.386  & 0.096  & \textbf{0.002146} \\
+& Office2 & 2/2 & 14.9 & 50.6  & 1.665  & 0.223  & \textbf{-0.00207} \\
+& Office3 & 2/2 & 3.1  & 274.5 & 0.777  & 0.541  & \textbf{0.00013} \\
+& Office4 & 2/2 & 7.3  & 109.6 & -3.074 & 0.448  & \textbf{-0.001697} \\
+& Office5      & 2/2 & 48.0 & 22.7  & -1.877 & 0.218  & \textbf{0.1167} \\
+& Office6      & 2/2 & 6.1  & 179.3 & -0.602 & -0.244 & \textbf{0.00644} \\
+& Office7      & 3/3 & 44.5 & 41.8  & -1.948 & -0.206 & \textbf{-0.1364} \\
+& Office8      & 3/3 & 97.4 & 19.1  & 0.337  & 0.212  & \textbf{-0.006271} \\
+& Office9      & 2/2 & 4.5  & 168.4 & -0.131 & 0.160  & \textbf{-0.00199} \\
+& Office10      & 3/3 & 43.5  & 42.8 & -1.87699 & 0.03216  & \textbf{-0.005377} \\
+\midrule
+
+% Dormitory 场景
+\multirow{4}{*}{Dormitory} 
+& Dormitory1 & 3/3   & 83.2 & 71.9  & -0.003 & -0.112 & \textbf{-0.002645} \\
+& Dormitory2 & 8/8   & 84.4 & 92.5  & -2.31  & -0.033 & \textbf{-0.002534} \\
+& Dormitory3 & 8/8   & 85.9 & 97.5  & -0.39  & 0.017  & \textbf{-0.004049} \\
+& Dormitory4 & 13/13 & 88.7 & 156.6 & -0.172 & -0.007 & \textbf{-0.006976} \\
+\midrule
+
+% Campus 场景
+\multirow{5}{*}{Campus} 
+& campus1 & 2/2   & 5.7  & 243.0 & 0.739  & -0.214 & \textbf{-0.004963} \\
+& campus2 & 6/6   & 5.3  & 893.9 & -0.781 & -0.24586 & \textbf{0.001559} \\
+& campus3 & 1/1   & 8.5  & 148.8 & -1.124 & -0.662 & \textbf{-0.499} \\
+& campus4 & \textbf{1/3} & 4.0 & 315.1 & -0.989 & -0.416 & \textbf{0.001849} \\
+\midrule
+
+% Mall 场景
+\multirow{2}{*}{Mall} 
+& Mall1 & \textbf{6/7} & 66.4 & 70.18 & -1.749 & -0.105 & \textbf{0.001650} \\
+& Mall2 & 5/5           & 68.9   & 67.45    & 0.738      & 0.158      & \textbf{0.0018} \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}

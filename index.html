@@ -91,7 +91,7 @@
   </noscript>
   
   <!-- Fonts - Optimized loading -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   
   <!-- Defer non-critical JavaScript -->
   <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
@@ -279,15 +279,12 @@
 <section class="hero teaser">
   <div class="container is-max-desktop">
     <div class="hero-body">
-      <!-- TODO: Replace with your teaser video -->
-      <video poster="" id="tree" autoplay controls muted loop height="100%" preload="metadata">
-        <!-- TODO: Add your video file path here -->
-        <source src="static/videos/banner_video.mp4" type="video/mp4">
-      </video>
-      <!-- TODO: Replace with your video description -->
-      <h2 class="subtitle has-text-centered">
-        Aliquam vitae elit ullamcorper tellus egestas pellentesque. Ut lacus tellus, maximus vel lectus at, placerat pretium mi. Maecenas dignissim tincidunt vestibulum. Sed consequat hendrerit nisl ut maximus. 
-      </h2>
+      <figure class="teaser-figure">
+        <img src="Scenarios.png" alt="Elevator-LIO cross-floor mapping teaser" loading="eager">
+        <figcaption class="subtitle has-text-centered">
+          Elevator-LIO enables continuous cross-floor LiDAR-inertial localization by explicitly modeling elevator-induced non-inertial motion and preserving stable mapping through floor transitions.
+        </figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -311,122 +308,565 @@
 <!-- End paper abstract -->
 
 
-<!-- Image carousel -->
-<section class="hero is-small">
-  <div class="hero-body">
-    <div class="container">
-      <div id="results-carousel" class="carousel results-carousel">
-       <div class="item">
-        <!-- TODO: Replace with your research result images -->
-        <img src="static/images/carousel1.jpg" alt="First research result visualization" loading="lazy"/>
-        <!-- TODO: Replace with description of this result -->
-        <h2 class="subtitle has-text-centered">
-          First image description.
-        </h2>
-      </div>
-      <div class="item">
-        <!-- Your image here -->
-        <img src="static/images/carousel2.jpg" alt="Second research result visualization" loading="lazy"/>
-        <h2 class="subtitle has-text-centered">
-          Second image description.
-        </h2>
-      </div>
-      <div class="item">
-        <!-- Your image here -->
-        <img src="static/images/carousel3.jpg" alt="Third research result visualization" loading="lazy"/>
-        <h2 class="subtitle has-text-centered">
-         Third image description.
-       </h2>
-     </div>
-     <div class="item">
-      <!-- Your image here -->
-      <img src="static/images/carousel4.jpg" alt="Fourth research result visualization" loading="lazy"/>
-      <h2 class="subtitle has-text-centered">
-        Fourth image description.
-      </h2>
-    </div>
-  </div>
-</div>
-</div>
-</section>
-<!-- End image carousel -->
-
-
-
-
-<!-- Youtube video -->
-<section class="hero is-small is-light">
-  <div class="hero-body">
-    <div class="container">
-      <!-- Paper video. -->
-      <h2 class="title is-3">Video Presentation</h2>
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          
-          <div class="publication-video">
-            <!-- TODO: Replace with your YouTube video ID -->
-            <iframe src="https://www.youtube.com/embed/JkaxUblCGz0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-          </div>
+<!-- Method overview -->
+<section class="section project-section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full">
+        <h2 class="title is-3 has-text-centered">Elevator-LIO Overview</h2>
+        <div class="content has-text-justified section-lead">
+          <p>
+            Elevator-LIO targets the failure point where conventional LiDAR-inertial odometry assumes an inertial world frame, while a robot inside a moving elevator is carried by a non-inertial base. The system keeps ordinary LIO behavior in normal indoor spaces, then switches into an elevator-aware estimator when the robot enters a cabin.
+          </p>
         </div>
+        <figure class="paper-figure wide-figure">
+          <img src="SystemOverview.png" alt="Elevator-LIO system overview" loading="lazy">
+          <figcaption>
+            The pipeline combines sensor buffering, static IMU initialization, adaptive LiDAR downsampling, mode management, mode-dependent IMU propagation, IESKF update, exit correction, and incremental mapping.
+          </figcaption>
+        </figure>
       </div>
     </div>
   </div>
 </section>
-<!-- End youtube video -->
+<!-- End method overview -->
 
-
-<!-- Video carousel -->
-<section class="hero is-small">
-  <div class="hero-body">
-    <div class="container">
-      <h2 class="title is-3">Another Carousel</h2>
-      <div id="results-carousel" class="carousel results-carousel">
-        <div class="item item-video1">
-          <!-- TODO: Add poster image for better preview -->
-          <video poster="" id="video1" controls muted loop height="100%" preload="metadata">
-            <!-- Your video file here -->
-            <source src="static/videos/carousel1.mp4" type="video/mp4">
-          </video>
+<!-- Core idea -->
+<section class="section project-section is-soft">
+  <div class="container is-max-desktop">
+    <div class="columns is-vcentered is-variable is-6">
+      <div class="column is-6">
+        <h2 class="title is-3">Mode-Dependent Estimation</h2>
+        <div class="content">
+          <p>
+            The core state-estimation idea is to decouple robot motion relative to the elevator from the elevator transport motion itself. In non-inertial mode, elevator-related state blocks are enabled and propagated by the IMU-driven process model. In inertial mode, those blocks are disabled and the estimator reduces to the standard LIO formulation.
+          </p>
+          <p>
+            Because LiDAR observations inside a closed cabin mainly constrain geometry relative to the cabin, the elevator transport states remain weakly observable during motion. Elevator-LIO therefore applies a stop-time zero-velocity and zero-acceleration update, then re-anchors the state when the elevator has stopped.
+          </p>
         </div>
-        <div class="item item-video2">
-          <!-- TODO: Add poster image for better preview -->
-          <video poster="" id="video2" controls muted loop height="100%" preload="metadata">
-            <!-- Your video file here -->
-            <source src="static/videos/carousel2.mp4" type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-video3">
-          <!-- TODO: Add poster image for better preview -->
-          <video poster="" id="video3" controls muted loop height="100%" preload="metadata">
-            <!-- Your video file here -->
-            <source src="static/videos/carousel3.mp4" type="video/mp4">
-          </video>
-        </div>
+      </div>
+      <div class="column is-6">
+        <figure class="paper-figure compact-figure">
+          <img src="Difference.png" alt="Mode-dependent transition matrices" loading="lazy">
+          <figcaption>
+            Elevator-specific state-transition and noise-injection blocks are active only in non-inertial mode.
+          </figcaption>
+        </figure>
       </div>
     </div>
   </div>
 </section>
-<!-- End video carousel -->
+<!-- End core idea -->
 
+<!-- Exit update -->
+<section class="section project-section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Exit Update</h2>
+    <div class="content has-text-justified section-lead">
+      <p>
+        At the end of an elevator ride, the cabin reaches a physically stationary phase. Elevator-LIO uses this event to apply zero-velocity and zero-acceleration constraints, absorb the estimated elevator displacement into the robot state, and reset elevator-related uncertainty before returning to the standard inertial LIO mode.
+      </p>
+    </div>
+    <figure class="paper-figure wide-figure exit-update-figure">
+      <img src="ExitUpdate.png" alt="Event-triggered elevator exit update" loading="lazy">
+      <figcaption>
+        The exit update suppresses residual vertical drift and restores global consistency when the elevator stops.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<!-- End exit update -->
 
+<!-- Components -->
+<section class="section project-section is-soft">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Supply Component</h2>
+    <div class="component-grid">
+      <article class="component-item">
+        <figure class="paper-figure">
+          <img src="ModeManager.png" alt="Elevator entry and exit mode manager" loading="lazy">
+        </figure>
+        <h3>Elevator Mode Manager</h3>
+        <p>
+          Entry is detected from the sharp confinement pattern in LiDAR ranges. Exit is detected from the variance pattern of estimated vertical elevator velocity, providing triggers for mode switching and terminal correction.
+        </p>
+      </article>
+      <article class="component-item">
+        <figure class="paper-figure">
+          <img src="AdaptiveDownsample.png" alt="Adaptive voxel downsampling" loading="lazy">
+        </figure>
+        <h3>Adaptive Downsampling</h3>
+        <p>
+          The voxel size is adjusted online so that downsampled point counts stay close to a target value. This keeps enough geometry in confined cabins while avoiding excessive computation in open halls.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+<!-- End components -->
 
-
-
-
-<!-- Paper poster -->
-<section class="hero is-small is-light">
-  <div class="hero-body">
-    <div class="container">
-      <h2 class="title">Poster</h2>
-
-      <!-- TODO: Replace with your poster PDF -->
-      <iframe  src="static/pdfs/sample.pdf" width="100%" height="550">
-          </iframe>
-        
+<!-- Dataset -->
+<section class="section project-section">
+  <div class="container is-max-desktop">
+    <div class="columns is-vcentered is-variable is-6">
+      <div class="column is-5">
+        <h2 class="title is-3">Real-World Elevator Dataset</h2>
+        <div class="content">
+          <p>
+            The evaluation uses 20 self-collected real-world sequences with 79 elevator rides, covering Office, Dormitory, Campus, and Mall environments. The sequences include large-scale multi-floor mapping, long vertical traversal, handheld in-cabin motion, dynamic pedestrians, and mirrored elevator interiors.
+          </p>
+          <p>
+            Data are recorded with a compact handheld platform built around a Mid360 LiDAR with integrated IMU, a Jetson Orin Nano, and a synchronized industrial camera.
+          </p>
+        </div>
+      </div>
+      <div class="column is-7">
+        <figure class="paper-figure">
+          <img src="handheld.png" alt="Handheld data acquisition platform" loading="lazy">
+          <figcaption>
+            The self-developed platform used for collecting real elevator sequences.
+          </figcaption>
+        </figure>
       </div>
     </div>
-  </section>
-<!--End paper poster -->
+    <figure class="paper-figure dataset-figure">
+      <img src="dataset.jpg" alt="Overview of Elevator-LIO real-world dataset and terminal vertical error chart" loading="lazy">
+      <figcaption>
+        The dataset spans standard, large-scale, long-vertical, and dynamic sequences; the bottom chart compares terminal vertical error for ablated variants.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<!-- End dataset -->
+
+<!-- Results -->
+<section class="section project-section is-soft">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+
+    <div class="result-subsection">
+      <h3 class="subsection-title">Elevator Scenario Results</h3>
+      <div class="table-wrap">
+        <table class="paper-table detailed-table elevator-result-table">
+          <thead>
+            <tr>
+              <th>Scene</th>
+              <th>Sequence</th>
+              <th>Elev. Segs.<br>(Det./GT)</th>
+              <th>Elev. Ratio<br>(%)</th>
+              <th>Length<br>(m)</th>
+              <th>w/o ZUPT<br>(m) &darr;</th>
+              <th>w Reset<br>(m) &darr;</th>
+              <th>Full<br>(m) &darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="10">Office</td>
+              <td>Office1</td>
+              <td>2/2</td>
+              <td>29.2</td>
+              <td>26.4</td>
+              <td>0.386</td>
+              <td><u>0.096</u></td>
+              <td><strong class="best-value">0.002</strong></td>
+            </tr>
+            <tr>
+              <td>Office2</td>
+              <td>2/2</td>
+              <td>14.9</td>
+              <td>50.6</td>
+              <td>1.665</td>
+              <td><u>0.223</u></td>
+              <td><strong class="best-value">-0.002</strong></td>
+            </tr>
+            <tr>
+              <td>Office3</td>
+              <td>2/2</td>
+              <td>3.1</td>
+              <td>274.5</td>
+              <td>0.777</td>
+              <td><u>0.541</u></td>
+              <td><strong class="best-value">0.001</strong></td>
+            </tr>
+            <tr>
+              <td>Office4</td>
+              <td>2/2</td>
+              <td>7.3</td>
+              <td>109.6</td>
+              <td>-3.074</td>
+              <td><u>0.448</u></td>
+              <td><strong class="best-value">-0.002</strong></td>
+            </tr>
+            <tr>
+              <td>Office5</td>
+              <td>2/2</td>
+              <td>48.0</td>
+              <td>22.7</td>
+              <td>-1.877</td>
+              <td><u>0.218</u></td>
+              <td><strong class="best-value">0.117</strong></td>
+            </tr>
+            <tr>
+              <td>Office6</td>
+              <td>2/2</td>
+              <td>6.1</td>
+              <td>179.3</td>
+              <td>-0.602</td>
+              <td><u>-0.244</u></td>
+              <td><strong class="best-value">0.006</strong></td>
+            </tr>
+            <tr>
+              <td>Office7</td>
+              <td>3/3</td>
+              <td>44.5</td>
+              <td>41.8</td>
+              <td>-1.948</td>
+              <td><u>-0.206</u></td>
+              <td><strong class="best-value">-0.136</strong></td>
+            </tr>
+            <tr>
+              <td>Office8</td>
+              <td>3/3</td>
+              <td>97.4</td>
+              <td>19.1</td>
+              <td>0.337</td>
+              <td><u>0.212</u></td>
+              <td><strong class="best-value">-0.006</strong></td>
+            </tr>
+            <tr>
+              <td>Office9</td>
+              <td>2/2</td>
+              <td>4.5</td>
+              <td>168.4</td>
+              <td><u>-0.131</u></td>
+              <td>0.160</td>
+              <td><strong class="best-value">-0.002</strong></td>
+            </tr>
+            <tr class="scene-end">
+              <td>Office10</td>
+              <td>3/3</td>
+              <td>43.5</td>
+              <td>42.8</td>
+              <td>-1.87699</td>
+              <td><u>0.03216</u></td>
+              <td><strong class="best-value">-0.005</strong></td>
+            </tr>
+            <tr>
+              <td rowspan="4">Dormitory</td>
+              <td>Dormitory1</td>
+              <td>3/3</td>
+              <td>83.2</td>
+              <td>71.9</td>
+              <td><u>-0.003</u></td>
+              <td>-0.112</td>
+              <td><strong class="best-value">-0.003</strong></td>
+            </tr>
+            <tr>
+              <td>Dormitory2</td>
+              <td>8/8</td>
+              <td>84.4</td>
+              <td>92.5</td>
+              <td>-2.31</td>
+              <td><u>-0.033</u></td>
+              <td><strong class="best-value">-0.003</strong></td>
+            </tr>
+            <tr>
+              <td>Dormitory3</td>
+              <td>8/8</td>
+              <td>85.9</td>
+              <td>97.5</td>
+              <td>-0.39</td>
+              <td><u>0.017</u></td>
+              <td><strong class="best-value">-0.004</strong></td>
+            </tr>
+            <tr class="scene-end">
+              <td>Dormitory4</td>
+              <td>13/13</td>
+              <td>88.7</td>
+              <td>156.6</td>
+              <td>-0.172</td>
+              <td><u>-0.007</u></td>
+              <td><strong class="best-value">-0.007</strong></td>
+            </tr>
+            <tr>
+              <td rowspan="4">Campus</td>
+              <td>campus1</td>
+              <td>2/2</td>
+              <td>5.7</td>
+              <td>243.0</td>
+              <td>0.739</td>
+              <td><u>-0.214</u></td>
+              <td><strong class="best-value">-0.005</strong></td>
+            </tr>
+            <tr>
+              <td>campus2</td>
+              <td>6/6</td>
+              <td>5.3</td>
+              <td>893.9</td>
+              <td>-0.781</td>
+              <td><u>-0.24586</u></td>
+              <td><strong class="best-value">0.002</strong></td>
+            </tr>
+            <tr>
+              <td>campus3</td>
+              <td>1/1</td>
+              <td>8.5</td>
+              <td>148.8</td>
+              <td>-1.124</td>
+              <td><u>-0.662</u></td>
+              <td><strong class="best-value">-0.499</strong></td>
+            </tr>
+            <tr class="scene-end">
+              <td>campus4</td>
+              <td><strong>1/3</strong></td>
+              <td>4.0</td>
+              <td>315.1</td>
+              <td>-0.989</td>
+              <td><u>-0.416</u></td>
+              <td><strong class="best-value">0.002</strong></td>
+            </tr>
+            <tr>
+              <td rowspan="2">Mall</td>
+              <td>Mall1</td>
+              <td><strong>6/7</strong></td>
+              <td>66.4</td>
+              <td>70.18</td>
+              <td>-1.749</td>
+              <td><u>-0.105</u></td>
+              <td><strong class="best-value">0.002</strong></td>
+            </tr>
+            <tr>
+              <td>Mall2</td>
+              <td>5/5</td>
+              <td>68.9</td>
+              <td>67.45</td>
+              <td>0.738</td>
+              <td><u>0.158</u></td>
+              <td><strong class="best-value">0.002</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="table-note">
+          Terminal vertical errors are reported in meters. "w/o ZUPT" removes the exit-time zero-state update; "w Reset" clears and rebuilds the map after arriving at a new floor; "Full" is rounded to 1 mm, with values below 1 mm displayed as 0.001 m. Underlines indicate the second-best absolute error among the three variants.
+        </p>
+      </div>
+      <figure class="paper-figure result-chart-figure">
+        <img src="ate_terminal_error_bar_4014.svg" alt="Terminal vertical error bar chart for elevator scenarios" loading="lazy">
+        <figcaption>
+          Terminal vertical error comparison across the real-world elevator sequences.
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="result-subsection">
+      <h3 class="subsection-title">Traditional Scenario Results</h3>
+      <div class="table-wrap">
+        <table class="paper-table detailed-table benchmark-result-table">
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Sequence</th>
+            <th>Faster-LIO</th>
+            <th>LIO-SAM</th>
+            <th>Point-LIO</th>
+            <th>VoxelMap</th>
+            <th>FAST-LIO2</th>
+            <th>Elevator-LIO<br>(Ours)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="8">Hilti2023</td>
+            <td>Floor 0</td>
+            <td><u>0.016</u></td>
+            <td>0.046</td>
+            <td><strong>0.011</strong></td>
+            <td>0.017</td>
+            <td>0.023</td>
+            <td>0.024</td>
+          </tr>
+          <tr>
+            <td>Floor 1</td>
+            <td>0.028</td>
+            <td>&times;</td>
+            <td>0.025</td>
+            <td>0.058</td>
+            <td><strong>0.008</strong></td>
+            <td><u>0.017</u></td>
+          </tr>
+          <tr>
+            <td>Floor 2</td>
+            <td><strong>0.019</strong></td>
+            <td>0.265</td>
+            <td>0.087</td>
+            <td>0.077</td>
+            <td><u>0.046</u></td>
+            <td>0.107</td>
+          </tr>
+          <tr>
+            <td>Stair</td>
+            <td>0.864</td>
+            <td>&times;</td>
+            <td><u>0.173</u></td>
+            <td>&times;</td>
+            <td><strong>0.124</strong></td>
+            <td>1.262</td>
+          </tr>
+          <tr>
+            <td>Underground 1</td>
+            <td><u>0.019</u></td>
+            <td>0.080</td>
+            <td>0.041</td>
+            <td>0.068</td>
+            <td>0.031</td>
+            <td><strong>0.013</strong></td>
+          </tr>
+          <tr>
+            <td>Underground 2</td>
+            <td>0.167</td>
+            <td>&times;</td>
+            <td>0.106</td>
+            <td><strong>0.049</strong></td>
+            <td>0.125</td>
+            <td><u>0.084</u></td>
+          </tr>
+          <tr>
+            <td>Underground 3</td>
+            <td>0.117</td>
+            <td>&times;</td>
+            <td>0.108</td>
+            <td><u>0.075</u></td>
+            <td><strong>0.038</strong></td>
+            <td>0.106</td>
+          </tr>
+          <tr class="scene-end">
+            <td>Underground 4</td>
+            <td><u>0.022</u></td>
+            <td>0.161</td>
+            <td>0.060</td>
+            <td>0.036</td>
+            <td>0.034</td>
+            <td><strong>0.019</strong></td>
+          </tr>
+          <tr>
+            <td rowspan="9">Hilti2022</td>
+            <td>01 Construction Ground level</td>
+            <td><strong>0.012</strong></td>
+            <td>0.078</td>
+            <td>0.019</td>
+            <td>1.827</td>
+            <td><u>0.015</u></td>
+            <td>0.016</td>
+          </tr>
+          <tr>
+            <td>02 Construction Multilevel</td>
+            <td>0.037</td>
+            <td>1.889</td>
+            <td>0.059</td>
+            <td>&times;</td>
+            <td><strong>0.026</strong></td>
+            <td><u>0.033</u></td>
+          </tr>
+          <tr>
+            <td>03 Construction Stairs</td>
+            <td>&times;</td>
+            <td>&times;</td>
+            <td>3.070</td>
+            <td>&times;</td>
+            <td>0.446</td>
+            <td><strong>0.331</strong></td>
+          </tr>
+          <tr>
+            <td>07 Long Corridor</td>
+            <td><u>0.053</u></td>
+            <td>&times;</td>
+            <td><strong>0.043</strong></td>
+            <td>0.073</td>
+            <td>0.071</td>
+            <td>1.019</td>
+          </tr>
+          <tr>
+            <td>11 Lower Gallery</td>
+            <td><u>0.810</u></td>
+            <td>0.834</td>
+            <td>1.504</td>
+            <td>10.337</td>
+            <td>1.207</td>
+            <td><strong>0.744</strong></td>
+          </tr>
+          <tr>
+            <td>15 Attic to Upper Gallery</td>
+            <td>&times;</td>
+            <td>&times;</td>
+            <td><strong>1.526</strong></td>
+            <td>&times;</td>
+            <td>&times;</td>
+            <td><u>2.873</u></td>
+          </tr>
+          <tr>
+            <td>21 Outside Building</td>
+            <td><u>0.051</u></td>
+            <td>3.061</td>
+            <td>0.134</td>
+            <td>23.300</td>
+            <td>0.248</td>
+            <td><strong>0.029</strong></td>
+          </tr>
+          <tr>
+            <td>06 Constr. Upper Level 2</td>
+            <td><u>0.034</u></td>
+            <td>0.085</td>
+            <td><strong>0.030</strong></td>
+            <td>1.288</td>
+            <td>0.041</td>
+            <td>0.047</td>
+          </tr>
+          <tr>
+            <td>14 Basement 2</td>
+            <td>0.166</td>
+            <td>33.723</td>
+            <td>0.107</td>
+            <td>0.622</td>
+            <td><u>0.064</u></td>
+            <td><strong>0.063</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-note">
+          Absolute translational errors are RMSE values in meters. Bold and underlined values denote the best and second-best results respectively; &times; indicates failure.
+      </p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End results -->
+
+<!-- Qualitative results -->
+<section class="section project-section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Cross-Floor Mapping</h2>
+    <div class="content has-text-justified section-lead">
+      <p>
+        Elevator-LIO maintains continuous localization across mixed horizontal and vertical motion. Large-scale sequences emphasize cross-floor map consistency, while long vertical sequences stress the estimator during sustained elevator travel.
+      </p>
+    </div>
+    <figure class="paper-figure wide-figure">
+      <img src="Scenarios.png" alt="Large-scale real-world multi-floor mapping results" loading="lazy">
+      <figcaption>
+        Representative Office and Campus sequences show large-range cross-floor mapping with repeated elevator transitions and revisits.
+      </figcaption>
+    </figure>
+    <figure class="paper-figure long-figure">
+      <img src="Long_Scenarios.png" alt="Long vertical elevator traversal mapping results" loading="lazy">
+      <figcaption>
+        Dormitory sequences evaluate long vertical consistency, including repeated floor-by-floor traversal and direct return to the starting floor.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<!-- End qualitative results -->
 
 
 
