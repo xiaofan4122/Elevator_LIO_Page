@@ -310,106 +310,29 @@
 <!-- End paper abstract -->
 
 
-<!-- Method overview -->
+<!-- Cross-validation video -->
 <section class="section project-section">
   <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-full">
-        <h2 class="title is-3 has-text-centered">Elevator-LIO Overview</h2>
-        <div class="content has-text-justified section-lead">
-          <p>
-            Elevator-LIO targets the failure point where conventional LiDAR-inertial odometry assumes an inertial world frame, while a robot inside a moving elevator is carried by a non-inertial base. The system keeps ordinary LIO behavior in normal indoor spaces, then switches into an elevator-aware estimator when the robot enters a cabin.
-          </p>
-        </div>
-        <figure class="paper-figure wide-figure">
-          <img src="SystemOverview.png" alt="Elevator-LIO system overview" loading="lazy">
-          <figcaption>
-            The pipeline combines sensor buffering, static IMU initialization, adaptive LiDAR downsampling, mode management, mode-dependent IMU propagation, IESKF update, exit correction, and incremental mapping.
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-</section>
-<!-- End method overview -->
-
-<!-- Core idea -->
-<section class="section project-section is-soft">
-  <div class="container is-max-desktop">
-    <div class="columns is-vcentered is-variable is-6">
-      <div class="column is-6">
-        <h2 class="title is-3">Mode-Dependent Estimation</h2>
-        <div class="content">
-          <p>
-            The core state-estimation idea is to decouple robot motion relative to the elevator from the elevator transport motion itself. In non-inertial mode, elevator-related state blocks are enabled and propagated by the IMU-driven process model. In inertial mode, those blocks are disabled and the estimator reduces to the standard LIO formulation.
-          </p>
-          <p>
-            Because LiDAR observations inside a closed cabin mainly constrain geometry relative to the cabin, the elevator transport states remain weakly observable during motion. Elevator-LIO therefore applies a stop-time zero-velocity and zero-acceleration update, then re-anchors the state when the elevator has stopped.
-          </p>
-        </div>
-      </div>
-      <div class="column is-6">
-        <figure class="paper-figure compact-figure">
-          <img src="Difference.png" alt="Mode-dependent transition matrices" loading="lazy">
-          <figcaption>
-            Elevator-specific state-transition and noise-injection blocks are active only in non-inertial mode.
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-</section>
-<!-- End core idea -->
-
-<!-- Exit update -->
-<section class="section project-section">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Exit Update</h2>
+    <h2 class="title is-3 has-text-centered">Cross-Validation Video</h2>
     <div class="content has-text-justified section-lead">
       <p>
-        At the end of an elevator ride, the cabin reaches a physically stationary phase. Elevator-LIO uses this event to apply zero-velocity and zero-acceleration constraints, absorb the estimated elevator displacement into the robot state, and reset elevator-related uncertainty before returning to the standard inertial LIO mode.
+        This sequence validates cross-floor consistency through a closed-loop route: the sensor moves between floors by elevator on one side of the building, then returns through stairs on the other side. Elevator-LIO returns to the origin, showing that the system recovers the real vertical displacement and maintains global consistency. The sensor also undergoes aggressive in-cabin motion, while the estimator remains stable.
       </p>
     </div>
-    <figure class="paper-figure wide-figure exit-update-figure">
-      <img src="ExitUpdate.png" alt="Event-triggered elevator exit update" loading="lazy">
+    <figure class="paper-video-figure">
+      <video controls muted playsinline preload="metadata">
+        <source src="static/videos/cross_validation.mp4" type="video/mp4">
+      </video>
       <figcaption>
-        The exit update suppresses residual vertical drift and restores global consistency when the elevator stops.
+        Cross-validation by combining elevator traversal and stair traversal in one loop.
       </figcaption>
     </figure>
   </div>
 </section>
-<!-- End exit update -->
-
-<!-- Components -->
-<section class="section project-section is-soft">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Supply Component</h2>
-    <div class="component-grid">
-      <article class="component-item">
-        <figure class="paper-figure">
-          <img src="ModeManager.png" alt="Elevator entry and exit mode manager" loading="lazy">
-        </figure>
-        <h3>Elevator Mode Manager</h3>
-        <p>
-          Entry is detected from the sharp confinement pattern in LiDAR ranges. Exit is detected from the variance pattern of estimated vertical elevator velocity, providing triggers for mode switching and terminal correction.
-        </p>
-      </article>
-      <article class="component-item">
-        <figure class="paper-figure">
-          <img src="AdaptiveDownsample.png" alt="Adaptive voxel downsampling" loading="lazy">
-        </figure>
-        <h3>Adaptive Downsampling</h3>
-        <p>
-          The voxel size is adjusted online so that downsampled point counts stay close to a target value. This keeps enough geometry in confined cabins while avoiding excessive computation in open halls.
-        </p>
-      </article>
-    </div>
-  </div>
-</section>
-<!-- End components -->
+<!-- End cross-validation video -->
 
 <!-- Dataset -->
-<section class="section project-section">
+<section class="section project-section is-soft">
   <div class="container is-max-desktop">
     <div class="columns is-vcentered is-variable is-6">
       <div class="column is-5">
@@ -441,6 +364,31 @@
   </div>
 </section>
 <!-- End dataset -->
+
+<!-- Qualitative results -->
+<section class="section project-section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Cross-Floor Mapping</h2>
+    <div class="content has-text-justified section-lead">
+      <p>
+        Elevator-LIO maintains continuous localization across mixed horizontal and vertical motion. Large-scale sequences emphasize cross-floor map consistency, while long vertical sequences stress the estimator during sustained elevator travel.
+      </p>
+    </div>
+    <figure class="paper-figure wide-figure">
+      <img src="Scenarios.png" alt="Large-scale real-world multi-floor mapping results" loading="lazy">
+      <figcaption>
+        Representative Office and Campus sequences show large-range cross-floor mapping with repeated elevator transitions and revisits.
+      </figcaption>
+    </figure>
+    <figure class="paper-figure long-figure">
+      <img src="Long_Scenarios.png" alt="Long vertical elevator traversal mapping results" loading="lazy">
+      <figcaption>
+        Dormitory sequences evaluate long vertical consistency, including repeated floor-by-floor traversal and direct return to the starting floor.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<!-- End qualitative results -->
 
 <!-- Results -->
 <section class="section project-section is-soft">
@@ -845,51 +793,105 @@
 </section>
 <!-- End results -->
 
-<!-- Cross-validation video -->
+<!-- Method overview -->
 <section class="section project-section">
   <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Cross-Validation Video</h2>
-    <div class="content has-text-justified section-lead">
-      <p>
-        This sequence validates cross-floor consistency through a closed-loop route: the sensor moves between floors by elevator on one side of the building, then returns through stairs on the other side. Elevator-LIO returns to the origin, showing that the system recovers the real vertical displacement and maintains global consistency. The sensor also undergoes aggressive in-cabin motion, while the estimator remains stable.
-      </p>
+    <div class="columns is-centered">
+      <div class="column is-full">
+        <h2 class="title is-3 has-text-centered">Elevator-LIO Overview</h2>
+        <div class="content has-text-justified section-lead">
+          <p>
+            Elevator-LIO targets the failure point where conventional LiDAR-inertial odometry assumes an inertial world frame, while a robot inside a moving elevator is carried by a non-inertial base. The system keeps ordinary LIO behavior in normal indoor spaces, then switches into an elevator-aware estimator when the robot enters a cabin.
+          </p>
+        </div>
+        <figure class="paper-figure wide-figure">
+          <img src="SystemOverview.png" alt="Elevator-LIO system overview" loading="lazy">
+          <figcaption>
+            The pipeline combines sensor buffering, static IMU initialization, adaptive LiDAR downsampling, mode management, mode-dependent IMU propagation, IESKF update, exit correction, and incremental mapping.
+          </figcaption>
+        </figure>
+      </div>
     </div>
-    <figure class="paper-video-figure">
-      <video controls muted playsinline preload="metadata">
-        <source src="static/videos/cross_validation.mp4" type="video/mp4">
-      </video>
-      <figcaption>
-        Cross-validation by combining elevator traversal and stair traversal in one loop.
-      </figcaption>
-    </figure>
   </div>
 </section>
-<!-- End cross-validation video -->
+<!-- End method overview -->
 
-<!-- Qualitative results -->
+<!-- Core idea -->
 <section class="section project-section is-soft">
   <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Cross-Floor Mapping</h2>
+    <div class="columns is-vcentered is-variable is-6">
+      <div class="column is-6">
+        <h2 class="title is-3">Mode-Dependent Estimation</h2>
+        <div class="content">
+          <p>
+            The core state-estimation idea is to decouple robot motion relative to the elevator from the elevator transport motion itself. In non-inertial mode, elevator-related state blocks are enabled and propagated by the IMU-driven process model. In inertial mode, those blocks are disabled and the estimator reduces to the standard LIO formulation.
+          </p>
+          <p>
+            Because LiDAR observations inside a closed cabin mainly constrain geometry relative to the cabin, the elevator transport states remain weakly observable during motion. Elevator-LIO therefore applies a stop-time zero-velocity and zero-acceleration update, then re-anchors the state when the elevator has stopped.
+          </p>
+        </div>
+      </div>
+      <div class="column is-6">
+        <figure class="paper-figure compact-figure">
+          <img src="Difference.png" alt="Mode-dependent transition matrices" loading="lazy">
+          <figcaption>
+            Elevator-specific state-transition and noise-injection blocks are active only in non-inertial mode.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End core idea -->
+
+<!-- Exit update -->
+<section class="section project-section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Exit Update</h2>
     <div class="content has-text-justified section-lead">
       <p>
-        Elevator-LIO maintains continuous localization across mixed horizontal and vertical motion. Large-scale sequences emphasize cross-floor map consistency, while long vertical sequences stress the estimator during sustained elevator travel.
+        At the end of an elevator ride, the cabin reaches a physically stationary phase. Elevator-LIO uses this event to apply zero-velocity and zero-acceleration constraints, absorb the estimated elevator displacement into the robot state, and reset elevator-related uncertainty before returning to the standard inertial LIO mode.
       </p>
     </div>
-    <figure class="paper-figure wide-figure">
-      <img src="Scenarios.png" alt="Large-scale real-world multi-floor mapping results" loading="lazy">
+    <figure class="paper-figure wide-figure exit-update-figure">
+      <img src="ExitUpdate.png" alt="Event-triggered elevator exit update" loading="lazy">
       <figcaption>
-        Representative Office and Campus sequences show large-range cross-floor mapping with repeated elevator transitions and revisits.
-      </figcaption>
-    </figure>
-    <figure class="paper-figure long-figure">
-      <img src="Long_Scenarios.png" alt="Long vertical elevator traversal mapping results" loading="lazy">
-      <figcaption>
-        Dormitory sequences evaluate long vertical consistency, including repeated floor-by-floor traversal and direct return to the starting floor.
+        The exit update suppresses residual vertical drift and restores global consistency when the elevator stops.
       </figcaption>
     </figure>
   </div>
 </section>
-<!-- End qualitative results -->
+<!-- End exit update -->
+
+<!-- Components -->
+<section class="section project-section is-soft">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Supply Component</h2>
+    <div class="component-grid">
+      <article class="component-item">
+        <figure class="paper-figure">
+          <img src="ModeManager.png" alt="Elevator entry and exit mode manager" loading="lazy">
+        </figure>
+        <h3>Elevator Mode Manager</h3>
+        <p>
+          Entry is detected from the sharp confinement pattern in LiDAR ranges. Exit is detected from the variance pattern of estimated vertical elevator velocity, providing triggers for mode switching and terminal correction.
+        </p>
+      </article>
+      <article class="component-item">
+        <figure class="paper-figure">
+          <img src="AdaptiveDownsample.png" alt="Adaptive voxel downsampling" loading="lazy">
+        </figure>
+        <h3>Adaptive Downsampling</h3>
+        <p>
+          The voxel size is adjusted online so that downsampled point counts stay close to a target value. This keeps enough geometry in confined cabins while avoiding excessive computation in open halls.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+<!-- End components -->
+
+
 
 
 
