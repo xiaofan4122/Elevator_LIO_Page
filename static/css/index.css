@@ -122,12 +122,11 @@ body {
   margin: 0;
 }
 
-.teaser-figure img {
+.teaser-figure video {
   display: block;
   width: 100%;
   height: 520px;
   object-fit: cover;
-  object-position: top center;
   border-radius: 8px;
   box-shadow: var(--shadow-xl);
   border: 1px solid var(--border-color);
@@ -625,6 +624,29 @@ body {
   object-fit: contain;
 }
 
+.paper-video-figure {
+  margin: 2rem 0 0;
+}
+
+.paper-video-figure video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  background: #000;
+}
+
+.paper-video-figure figcaption {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-align: center;
+  margin-top: 0.85rem;
+}
+
 /* Footer Improvements */
 .footer {
   background: var(--background-secondary);
@@ -771,7 +793,7 @@ code {
     padding: 1rem;
   }
 
-  .teaser-figure img {
+  .teaser-figure video {
     height: 320px;
   }
   

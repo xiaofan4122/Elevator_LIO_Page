@@ -280,7 +280,9 @@
   <div class="container is-max-desktop">
     <div class="hero-body">
       <figure class="teaser-figure">
-        <img src="Scenarios.png" alt="Elevator-LIO cross-floor mapping teaser" loading="eager">
+        <video autoplay muted loop playsinline controls preload="metadata" poster="Scenarios.png" aria-label="Elevator-LIO cross-floor localization teaser video">
+          <source src="static/videos/main.mp4" type="video/mp4">
+        </video>
         <figcaption class="subtitle has-text-centered">
           Elevator-LIO enables continuous cross-floor LiDAR-inertial localization by explicitly modeling elevator-induced non-inertial motion and preserving stable mapping through floor transitions.
         </figcaption>
@@ -843,8 +845,29 @@
 </section>
 <!-- End results -->
 
-<!-- Qualitative results -->
+<!-- Cross-validation video -->
 <section class="section project-section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Cross-Validation Video</h2>
+    <div class="content has-text-justified section-lead">
+      <p>
+        This sequence validates cross-floor consistency through a closed-loop route: the sensor moves between floors by elevator on one side of the building, then returns through stairs on the other side. Elevator-LIO returns to the origin, showing that the system recovers the real vertical displacement and maintains global consistency. The sensor also undergoes aggressive in-cabin motion, while the estimator remains stable.
+      </p>
+    </div>
+    <figure class="paper-video-figure">
+      <video controls muted playsinline preload="metadata">
+        <source src="static/videos/cross_validation.mp4" type="video/mp4">
+      </video>
+      <figcaption>
+        Cross-validation by combining elevator traversal and stair traversal in one loop.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<!-- End cross-validation video -->
+
+<!-- Qualitative results -->
+<section class="section project-section is-soft">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Cross-Floor Mapping</h2>
     <div class="content has-text-justified section-lead">
