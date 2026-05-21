@@ -139,7 +139,7 @@
             <div class="has-text-centered">
               <div class="publication-links">
                   <span class="link-block">
-                    <a href="static/pdfs/paper.pdf" target="_blank"
+                    <a href="static/pdfs/Elevator_LIO__A_Robust_LiDAR_Inertial_Odometry_in_Non_Inertial_Frames_and_Confined_Spaces.pdf" target="_blank"
                     class="external-link button is-normal is-rounded is-dark">
                     <span class="icon">
                       <i class="fas fa-file-pdf"></i>
@@ -148,8 +148,8 @@
                   </a>
                 </span>
 
-                  <span class="link-block">
-                    <a href="static/pdfs/supplementary_material.pdf" target="_blank"
+                  <span class="link-block" hidden>
+                    <a href="#" data-pdf-path="static/pdfs/supplementary_material.pdf" target="_blank"
                     class="external-link button is-normal is-rounded is-dark">
                     <span class="icon">
                       <i class="fas fa-file-pdf"></i>
@@ -183,7 +183,7 @@
   <div class="container is-max-desktop">
     <div class="hero-body">
       <figure class="teaser-figure">
-        <video autoplay muted loop playsinline controls preload="metadata" poster="Scenarios.png" aria-label="Elevator-LIO cross-floor localization teaser video">
+        <video autoplay muted loop playsinline controls preload="metadata" poster="static/images/Scenarios.png" aria-label="Elevator-LIO cross-floor localization teaser video">
           <source src="static/videos/main.mp4" type="video/mp4">
         </video>
         <figcaption class="subtitle has-text-centered">
@@ -248,7 +248,7 @@
       </div>
       <div class="column is-7">
         <figure class="paper-figure">
-          <img src="handheld.png" alt="Handheld data acquisition platform" loading="lazy">
+          <img src="static/images/handheld.png" alt="Handheld data acquisition platform" loading="lazy">
           <figcaption>
             Data are recorded with a compact handheld platform built around a Mid360 LiDAR with integrated IMU, a Jetson Orin Nano, and a synchronized industrial camera.
           </figcaption>
@@ -256,7 +256,7 @@
       </div>
     </div>
     <figure class="paper-figure dataset-figure">
-      <img src="dataset.jpg" alt="Overview of Elevator-LIO real-world dataset and terminal vertical error chart" loading="lazy">
+      <img src="static/images/dataset.jpg" alt="Overview of Elevator-LIO real-world dataset and terminal vertical error chart" loading="lazy">
       <figcaption>
         The dataset covers standard, large-scale, long-vertical, and dynamic scenarios, with each sequence visualized by its map, trajectory, and vertical motion profile.
       </figcaption>
@@ -275,13 +275,13 @@
       </p>
     </div>
     <figure class="paper-figure wide-figure">
-      <img src="Scenarios.png" alt="Large-scale real-world multi-floor mapping results" loading="lazy">
+      <img src="static/images/Scenarios.png" alt="Large-scale real-world multi-floor mapping results" loading="lazy">
       <figcaption>
         Representative office and campus sequences demonstrate large-scale cross-floor mapping across complex buildings, including repeated elevator transitions and trajectory revisits.
       </figcaption>
     </figure>
     <figure class="paper-figure long-figure">
-      <img src="Long_Scenarios.png" alt="Long vertical elevator traversal mapping results" loading="lazy">
+      <img src="static/images/Long_Scenarios.png" alt="Long vertical elevator traversal mapping results" loading="lazy">
       <figcaption>
         Dormitory sequences evaluate long-range vertical consistency, including repeated floor-by-floor traversal and direct return to the starting floor.
       </figcaption>
@@ -301,14 +301,18 @@
         <table class="paper-table detailed-table elevator-result-table">
           <thead>
             <tr>
-              <th>Scene</th>
-              <th>Sequence</th>
-              <th>Elev. Segs.<br>(Det./GT)</th>
-              <th>Elev. Ratio<br>(%)</th>
-              <th>Length<br>(m)</th>
-              <th>w/o ZUPT<br>(m) &darr;</th>
-              <th>w/ Reset<br>(m) &darr;</th>
-              <th>Full<br>(m) &darr;</th>
+              <th rowspan="2">Scene</th>
+              <th rowspan="2">Sequence</th>
+              <th colspan="3">Sequence Information</th>
+              <th colspan="3">Terminal Vertical Error (m) &darr;</th>
+            </tr>
+            <tr>
+              <th>Elevator Segments<br>(Detected / Ground Truth)</th>
+              <th>Elevator Travel Ratio<br>(%)</th>
+              <th>Trajectory Length<br>(m)</th>
+              <th>w/o ZUPT</th>
+              <th>w/ Reset</th>
+              <th>Full</th>
             </tr>
           </thead>
           <tbody>
@@ -499,11 +503,11 @@
           </tbody>
         </table>
         <p class="table-note">
-          Terminal vertical errors are reported in meters. "w/o ZUPT" denotes the variant without the exit-stage zero-velocity/zero-acceleration update; "w/ Reset" clears and rebuilds the map after arriving at a new floor; "Full" denotes the complete Elevator-LIO system and is reported at 1-mm resolution, with absolute errors below 1 mm displayed as 0.001 m. Underlined values indicate the second-best absolute error among the three variants.
+          "Elevator Segments" reports the number of detected elevator segments over the ground-truth count; "Elevator Travel Ratio" is the percentage of vertical elevator-travel distance relative to the total trajectory length; "Trajectory Length" is the estimated sequence length. The last three columns report terminal vertical errors for ablated variants: "w/o ZUPT" denotes the variant without the exit-stage zero-velocity/zero-acceleration update; "w/ Reset" clears and rebuilds the map after arriving at a new floor; "Full" denotes the complete Elevator-LIO system and is reported at 1-mm resolution, with absolute errors below 1 mm displayed as 0.001 m. Underlined values indicate the second-best absolute error among the three variants.
         </p>
       </div>
       <figure class="paper-figure result-chart-figure">
-        <img src="ate_terminal_error_bar_4014.svg" alt="Terminal vertical error bar chart for elevator scenarios" loading="lazy">
+        <img src="static/images/ate_terminal_error_bar_4014.svg" alt="Terminal vertical error bar chart for elevator scenarios" loading="lazy">
         <figcaption>
           Terminal vertical error comparison across the real-world elevator sequences.
         </figcaption>
@@ -708,7 +712,7 @@
           </p>
         </div>
         <figure class="paper-figure wide-figure">
-          <img src="SystemOverview.png" alt="Elevator-LIO system overview" loading="lazy">
+          <img src="static/images/SystemOverview.png" alt="Elevator-LIO system overview" loading="lazy">
           <figcaption>
             System overview of Elevator-LIO. The pipeline combines time-ordered sensor buffering, static IMU initialization, adaptive LiDAR downsampling, elevator mode management, mode-dependent IMU propagation, IESKF-based LiDAR update, exit-stage correction, and incremental ikd-Tree mapping.
           </figcaption>
@@ -733,7 +737,7 @@
       </div>
       <div class="column is-6">
         <figure class="paper-figure compact-figure">
-          <img src="Difference.png" alt="Mode-dependent transition matrices" loading="lazy">
+          <img src="static/images/Difference.png" alt="Mode-dependent transition matrices" loading="lazy">
           <figcaption>
             Elevator-related state-transition and noise-injection blocks are activated only in non-inertial mode, while standard LIO propagation is recovered in inertial mode.
           </figcaption>
@@ -754,7 +758,7 @@
       </p>
     </div>
     <figure class="paper-figure wide-figure exit-update-figure">
-      <img src="ExitUpdate.png" alt="Event-triggered elevator exit update" loading="lazy">
+      <img src="static/images/ExitUpdate.png" alt="Event-triggered elevator exit update" loading="lazy">
       <figcaption>
         The exit update suppresses accumulated vertical drift and restores global consistency when the elevator stops.
       </figcaption>
@@ -770,7 +774,7 @@
     <div class="component-grid">
       <article class="component-item">
         <figure class="paper-figure">
-          <img src="ModeManager.png" alt="Elevator entry and exit mode manager" loading="lazy">
+          <img src="static/images/ModeManager.png" alt="Elevator entry and exit mode manager" loading="lazy">
         </figure>
         <h3>Elevator Mode Manager</h3>
         <p>
@@ -779,7 +783,7 @@
       </article>
       <article class="component-item">
         <figure class="paper-figure">
-          <img src="AdaptiveDownsample.png" alt="Adaptive voxel downsampling" loading="lazy">
+          <img src="static/images/AdaptiveDownsample.png" alt="Adaptive voxel downsampling" loading="lazy">
         </figure>
         <h3>Adaptive Downsampling</h3>
         <p>
