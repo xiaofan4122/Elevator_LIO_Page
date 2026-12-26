@@ -221,28 +221,55 @@
     const b=el+view.pitch+.036*Math.cos(phase);
     const ca=Math.cos(a),sa=Math.sin(a),sb=Math.sin(b),cb=Math.cos(b);
     const [, , ,zoom,panX,panY]=scenes[view.index];
-    const tilt=Math.min(1,Math.abs(view.pitch));
-    const scale=2*zoom*Math.max(w,.91*h)*(1+.02*Math.cos(phase))/(1+tilt*.48);
+    const scale=2*zoom*Math.max(w,.91*h)*(1+.02*Math.cos(phase));
     const sx=scale/w,sy=scale/h;
     return [[ca*sx,sa*sx,0,(dx+panX)*2],[-sa*sb*sy,ca*sb*sy,cb*sy,-(dy+panY)*2]];
+  }
+
+  // Intervals of nonzero elevator displacement (Ez), indexed on the same
+  // 1,201 equal-distance samples as each trajectory, including both endpoints.
+  const rides={
+    campus1:[[47, 97], [605, 630]],
+    campus3:[[985, 1092]],
+    campus4:[[51, 69], [434, 451], [814, 831]],
+    office1:[[411, 617], [629, 826]],
+    office9:[[550, 586], [1116, 1147]],
+  };
+
+  // Reserve enough time to see even the shortest elevator ride.
+  function pathPosition(intervals,end) {
+    if (scene.still || elapsed>=8800) return end;
+    const msPerSample=(8800-intervals.length*550)/end;
+    let t=elapsed;
+    for (const [start,stop] of intervals) {
+      if (t<start*msPerSample) break;
+      if (t<=stop*msPerSample+550) {
+        const fraction=(t-start*msPerSample)/((stop-start)*msPerSample+550);
+        return start+fraction*(stop-start);
+      }
+      t-=550;
+    }
+    return t/msPerSample;
   }
 
   function trajectory([rx,ry],w,h) {
     const path=scene.route;
     const project=(i,row)=>row[0]*path[3*i]+row[1]*path[3*i+1]+row[2]*path[3*i+2]+row[3];
     const end=path.length/3-1;
-    const step=scene.still ? end : Math.min(1,elapsed/8800)*end;
+    const intervals=rides[scenes[scene.index][0]];
+    const step=pathPosition(intervals,end);
+    const inCabin=intervals.some(([start,stop])=>step>=start && step<stop);
     const head=Math.floor(step);
     const density=Math.max(.9,Math.min(1.6,w/1440));
     let x=0,y=0;
-    function line(start,stop,color,width) {
+    function line(start,stop,color,width,extend=true) {
       pen.beginPath();
       for (let i=start;i<=stop;i++) {
         x=(1+project(i,rx))*w*.5;
         y=(1-project(i,ry))*h*.5;
         pen.lineTo(x,y);
       }
-      if (stop===head && head<end) {
+      if (extend && stop===head && head<end) {
         x+=((1+project(head+1,rx))*w*.5-x)*(step-head);
         y+=((1-project(head+1,ry))*h*.5-y)*(step-head);
         pen.lineTo(x,y);
@@ -254,19 +281,27 @@
     pen.lineCap='round';
     pen.lineJoin='round';
     line(0,end,'rgba(210,243,255,.28)',1.25);
-    line(0,head,'rgba(0,15,32,.82)',4.5);
+    for (const [start,stop] of intervals) line(start,stop,'rgba(255,157,58,.55)',2.5,false);
+    line(0,head,'rgba(0,15,32,.88)',5);
     line(0,head,'#f4fcff',2.35);
     line(Math.max(0,head-54),head,'#7afffa',3);
+    const headX=x,headY=y;
+    for (const [start,stop] of intervals) {
+      if (head<start) break;
+      line(start,Math.min(stop,head),'#ff9c34',3.6,head<stop);
+    }
+    x=headX;
+    y=headY;
     const radius=(8+1.3*Math.sin(elapsed*.006))*density;
     pen.beginPath();
     pen.arc(x,y,radius,0,Math.PI*2);
-    pen.strokeStyle='#93fff2';
+    pen.strokeStyle=inCabin?'#ffad49':'#93fff2';
     pen.lineWidth=1.4*density;
     pen.stroke();
     pen.beginPath();
     pen.arc(x,y,4.1*density,0,Math.PI*2);
-    pen.fillStyle='white';
-    pen.shadowColor='#32fff3';
+    pen.fillStyle=inCabin?'#ffb44d':'white';
+    pen.shadowColor=inCabin?'#ff8700':'#32fff3';
     pen.shadowBlur=10*density;
     pen.fill();
     pen.shadowBlur=0;
@@ -298,6 +333,7 @@
     if (motion && scene && scene.count===points.length/6) outgoing=scene;
     renderer.upload(points);
     scene={camera:cloud.camera,route:cloud.route,count:points.length/6,index,time:0,yaw:0,pitch:0,still:!motion};
+    coast=null;
     current=index;
     elapsed=change=hold=0;
     if (!canvas.isConnected) layer.replaceChildren(canvas,trace);
@@ -332,10 +368,11 @@
     if (last && now-last < (renderer?.software?32:15)) return;
     const dt=last?Math.min(120,now-last):0;
     last=now;
+    follow(dt);
     if (outgoing) {
       change+=dt;
       if (change>=transferTime) outgoing=null;
-    } else if (scene) {
+    } else if (scene && motion) {
       scene.still=false;
       scene.time+=dt;
       elapsed+=dt;
@@ -347,6 +384,10 @@
       return;
     }
     render();
+    if (!motion) {
+      if (!drag?.active && !coast) cancelAnimationFrame(frame);
+      return;
+    }
     if (drag || loading || outgoing || !scene) return;
     const next=(current+1)%scenes.length;
     if (elapsed>7200 && !navigator.connection?.saveData && !cache.has(scenes[next][0])) {
@@ -368,41 +409,201 @@
       }
       render();
     }
-    if (visible && !document.hidden && motion) frame=requestAnimationFrame(tick);
+    if (visible && !document.hidden && (motion || drag?.active || coast)) frame=requestAnimationFrame(tick);
   }
 
-  // Leave links, controls, vertical touch scrolling and pinch zoom to the browser.
+  // Sample the live type so particles start at the actual letter positions,
+  // including translated text and wrapped lines. Only run while dragging.
+  function makeDispersal() {
+    const header=hero.querySelector('.hero-header');
+    const dust=document.createElement('canvas');
+    const ctx=dust.getContext('2d');
+    dust.className='type-dust';
+    dust.setAttribute('aria-hidden','true');
+    hero.append(dust);
+    let particles=[], request=0, level=0, lastTime=0, hiding=false, returnAt=0;
+
+    function sample() {
+      const bounds=hero.getBoundingClientRect();
+      dust.width=Math.round(bounds.width);
+      dust.height=Math.round(bounds.height);
+      dust.hidden=false;
+      ctx.fillStyle='#fff';
+      ctx.strokeStyle='#fff';
+      ctx.textBaseline='middle';
+      const walker=document.createTreeWalker(header,NodeFilter.SHOW_TEXT);
+      const range=document.createRange();
+      while (walker.nextNode()) {
+        const node=walker.currentNode;
+        if (!node.textContent.trim() || node.parentElement.closest('svg')) continue;
+        const style=getComputedStyle(node.parentElement);
+        ctx.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+        let start=0;
+        for (const glyph of node.textContent) {
+          range.setStart(node,start);
+          start+=glyph.length;
+          range.setEnd(node,start);
+          if (!glyph.trim()) continue;
+          const box=range.getBoundingClientRect();
+          if (box.width) ctx.fillText(glyph,box.left-bounds.left,box.top-bounds.top+box.height*.51);
+        }
+      }
+      for (const button of header.querySelectorAll('.btn')) {
+        const r=button.getBoundingClientRect();
+        ctx.beginPath();
+        ctx.roundRect(r.left-bounds.left,r.top-bounds.top,r.width,r.height,r.height/2);
+        ctx.lineWidth=2;
+        ctx.stroke();
+      }
+      const area=header.getBoundingClientRect();
+      const left=Math.max(0,Math.floor(area.left-bounds.left));
+      const top=Math.max(0,Math.floor(area.top-bounds.top));
+      const width=Math.ceil(area.width),height=Math.ceil(area.height);
+      if (!width || !height) return;
+      const pixels=ctx.getImageData(left,top,width,height).data;
+      const stride=Math.max(2,Math.floor(width/455));
+      particles=[];
+      for (let y=0;y<height;y+=stride) {
+        for (let x=0;x<width;x+=stride) {
+          if (pixels[(x+y*width)*4+3]<75) continue;
+          const angle=Math.random()*2*Math.PI;
+          const distance=22+Math.random()*110;
+          particles.push([x+left,y+top,Math.cos(angle)*distance,Math.sin(angle)*distance-28,Math.random()]);
+        }
+      }
+      ctx.clearRect(0,0,dust.width,dust.height);
+    }
+
+    function paint(now) {
+      const dt=Math.min(64,now-lastTime);
+      lastTime=now;
+      const away=hiding || now<returnAt;
+      level=Math.min(1,Math.max(0,level+dt/(away?430:-620)));
+      const cut=Math.min(1,level*2.8);
+      header.style.opacity=1-cut*cut;
+      header.style.maskImage='radial-gradient(circle, black '+(3.6-3.5*cut)+'px, transparent '+(4-3.5*cut)+'px)';
+      ctx.clearRect(0,0,dust.width,dust.height);
+      ctx.fillStyle='#e0faff';
+      for (const [x,y,dx,dy,seed] of particles) {
+        const t=Math.max(0,(level-seed*.18)/(1-seed*.18));
+        const size=(1.2+seed*1.4)*(1-.64*t);
+        ctx.globalAlpha=cut*(1-t)*(.5+seed*.5);
+        ctx.fillRect(x+dx*t*t,y+dy*t*t,size,size);
+      }
+      ctx.globalAlpha=1;
+      if ((away && level<1) || (!hiding && level>0)) {
+        request=requestAnimationFrame(paint);
+      } else {
+        request=0;
+        dust.hidden=true;
+        if (level===0) {
+          header.style.removeProperty('mask-image');
+          header.style.removeProperty('opacity');
+          particles=[];
+        }
+      }
+    }
+
+    return hide=>{
+      hiding=hide;
+      hero.classList.toggle('is-orbiting',hide);
+      if (reduced.matches) {
+        cancelAnimationFrame(request);
+        request=level=0;
+        dust.hidden=true;
+        header.style.removeProperty('mask-image');
+        header.style.opacity=hide?'0':'';
+        return;
+      }
+      if (hide && !level) sample();
+      if (!hide) returnAt=performance.now()+Math.max(90,(1-level)*430);
+      dust.hidden=false;
+      if (!request) {
+        lastTime=performance.now();
+        request=requestAnimationFrame(paint);
+      }
+    };
+  }
+  const disperse=makeDispersal();
+
+  // Match the RViz Orbit camera. Positive screen X decreases azimuth,
+  // positive screen Y increases elevation. Keep a little momentum on release.
+  const radiansPerPixel=.005;
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  let coast=null;
+
+  function follow(dt) {
+    const input=drag?.active?drag:coast;
+    if (!input || !scene) return;
+    if (coast) {
+      const decay=Math.exp(-dt/165);
+      const travel=165*(1-decay);
+      input.yaw+=input.vx*travel;
+      input.pitch+=input.vy*travel;
+      input.vx*=decay;
+      input.vy*=decay;
+    }
+    const base=scene.camera[1];
+    input.pitch=clamp(input.pitch+base,-1.47,1.47)-base;
+    const gain=reduced.matches?1:1-Math.exp(-dt/32);
+    const dx=(input.yaw-scene.yaw)*gain;
+    const dy=(input.pitch-scene.pitch)*gain;
+    scene.yaw+=dx;
+    scene.pitch+=dy;
+    if (outgoing) {
+      outgoing.yaw+=dx;
+      outgoing.pitch+=dy;
+    }
+    if (coast && Math.abs(input.vx)+Math.abs(input.vy)<.00002 &&
+        Math.abs(input.yaw-scene.yaw)+Math.abs(input.pitch-scene.pitch)<.0003) coast=null;
+  }
+
   hero.addEventListener('pointerdown',e=>{
     if (!e.isPrimary || e.button!==0 || !scene || e.target.closest('a,button')) return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:scene.yaw,pitch:scene.pitch};
-    if (outgoing) drag.source={yaw:outgoing.yaw,pitch:outgoing.pitch};
+    coast=null;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,
+          yaw:scene.yaw,pitch:scene.pitch,vx:0,vy:0,active:false};
     hero.setPointerCapture(e.pointerId);
-    hero.classList.add('is-orbiting');
   });
   hero.addEventListener('pointermove',e=>{
     if (drag?.id!==e.pointerId) return;
-    scene.yaw=drag.yaw+(e.clientX-drag.x)*Math.PI*1.3/layer.clientWidth;
-    const pitch=scene.camera[1]+drag.pitch+(e.clientY-drag.y)*2.5/layer.clientHeight;
-    scene.pitch=Math.max(-1.45,Math.min(1.45,pitch))-scene.camera[1];
-    if (outgoing && drag.source) {
-      outgoing.yaw=drag.source.yaw+scene.yaw-drag.yaw;
-      outgoing.pitch=drag.source.pitch+scene.pitch-drag.pitch;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if (!drag.active) {
+      if (Math.hypot(dx,dy)<5 || (e.pointerType==='touch' && Math.abs(dy)>Math.abs(dx))) return;
+      drag.active=true;
+      disperse(true);
+      if (!motion) sync();
     }
-    if (!motion) render();
+    const dt=clamp(e.timeStamp-drag.time,4,100);
+    const weight=1-Math.exp(-dt/42);
+    const vx=-dx*radiansPerPixel,vy=dy*radiansPerPixel;
+    drag.vx+=(vx/dt-drag.vx)*weight;
+    drag.vy+=(vy/dt-drag.vy)*weight;
+    drag.yaw+=vx;
+    drag.pitch+=vy;
+    drag.x=e.clientX;
+    drag.y=e.clientY;
+    drag.time=e.timeStamp;
   });
   function release(e) {
     if (drag?.id!==e.pointerId) return;
+    if (drag.active) {
+      const strength=e.type==='pointerup' && !reduced.matches ?
+        Math.exp(-Math.max(0,e.timeStamp-drag.time-12)/45):0;
+      coast={yaw:drag.yaw,pitch:drag.pitch,vx:clamp(drag.vx*strength,-.004,.004),
+            vy:clamp(drag.vy*strength,-.003,.003)};
+      disperse(false);
+      hold=performance.now()+6500;
+    }
     drag=null;
-    hero.classList.remove('is-orbiting');
-    hold=performance.now()+6500;
     if (!motion) sync();
   }
   for (const type of ['pointerup','pointercancel','lostpointercapture']) hero.addEventListener(type,release);
   hero.addEventListener('dblclick',e=>{
-    if (scene && !outgoing && !e.target.closest('a,button')) {
-      scene.yaw=scene.pitch=0;
-      render();
-    }
+    if (!scene || outgoing || e.target.closest('a,button')) return;
+    coast=null;
+    scene.yaw=scene.pitch=0;
+    render();
   });
   canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); cancelAnimationFrame(frame); });
   canvas.addEventListener('webglcontextrestored',()=>{ renderer=scene=outgoing=null; show(current); });
