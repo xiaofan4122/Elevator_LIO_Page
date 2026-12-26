@@ -49,8 +49,8 @@
   <link rel="stylesheet" href="static/css/wide.css?v=8">
 
   <!-- Scripts -->
-  <script defer src="static/js/i18n.js?v=wide1"></script>
-  <script defer src="static/js/index.js"></script>
+  <script defer src="static/js/i18n.js?v=loops9"></script>
+  <script defer src="static/js/index.js?v=loops9"></script>
   <script defer src="static/js/replays.js?v=wide1"></script>
   <script defer src="static/js/cover.js?v=8"></script>
   <script defer src="static/js/reading.js?v=8"></script>
@@ -301,62 +301,62 @@
       <div class="container container-wide">
         <div class="section-header">
           <h2 class="section-title" data-i18n="val_title">Two loops, one starting point</h2>
-          <p class="section-lead" data-i18n-html="val_lead_html">Take the elevator up and the stairs down. Repeat the route to check whether the maps align.</p>
+          <p class="section-lead" data-i18n-html="val_lead_html">Elevator down, stairs up. Then elevator up, stairs down. Both loops end at the same spot.</p>
         </div>
 
         <!-- Interactive Clickable Stage Selector -->
-        <div class="chapter-grid reveal" id="val-chapters" role="tablist" aria-label="Validation video chapters">
-          <button type="button" class="chapter-card is-active" role="tab" aria-selected="true" data-chapter="0" data-start="0" data-end="19" data-mode="inertial">
+        <div class="chapter-grid reveal" id="val-chapters" role="group" aria-label="Validation video highlights">
+          <button type="button" class="chapter-card" aria-controls="val-video" data-chapter="0">
             <div class="chapter-top">
               <span class="chapter-num">01</span>
-              <span class="chapter-time">00:00</span>
+              <span class="chapter-time"></span>
             </div>
-            <span class="chapter-title" data-i18n="ch1_title">Cabin Entry</span>
+            <span class="chapter-title" data-i18n="ch1_title">Elevator down</span>
             <span class="chapter-bar"><span class="chapter-bar-fill"></span></span>
           </button>
 
-          <button type="button" class="chapter-card" role="tab" aria-selected="false" data-chapter="1" data-start="19" data-end="36" data-mode="elevator">
+          <button type="button" class="chapter-card" aria-controls="val-video" data-chapter="1">
             <div class="chapter-top">
-              <span class="chapter-num chapter-num-warm">02</span>
-              <span class="chapter-time">00:19</span>
+              <span class="chapter-num">02</span>
+              <span class="chapter-time"></span>
             </div>
-            <span class="chapter-title" data-i18n="ch2_title">Elevator Ride 1</span>
+            <span class="chapter-title" data-i18n="ch2_title">Stairs up</span>
             <span class="chapter-bar"><span class="chapter-bar-fill"></span></span>
           </button>
 
-          <button type="button" class="chapter-card" role="tab" aria-selected="false" data-chapter="2" data-start="36" data-end="76" data-mode="inertial">
+          <button type="button" class="chapter-card" aria-controls="val-video" data-chapter="2">
             <div class="chapter-top">
               <span class="chapter-num">03</span>
-              <span class="chapter-time">00:36</span>
+              <span class="chapter-time"></span>
             </div>
-            <span class="chapter-title" data-i18n="ch3_title">Stair Return 1</span>
+            <span class="chapter-title" data-i18n="ch3_title">First return</span>
             <span class="chapter-bar"><span class="chapter-bar-fill"></span></span>
           </button>
 
-          <button type="button" class="chapter-card" role="tab" aria-selected="false" data-chapter="3" data-start="76" data-end="99" data-mode="elevator">
+          <button type="button" class="chapter-card" aria-controls="val-video" data-chapter="3">
             <div class="chapter-top">
-              <span class="chapter-num chapter-num-warm">04</span>
-              <span class="chapter-time">01:16</span>
+              <span class="chapter-num">04</span>
+              <span class="chapter-time"></span>
             </div>
-            <span class="chapter-title" data-i18n="ch4_title">Elevator Ride 2</span>
+            <span class="chapter-title" data-i18n="ch4_title">Elevator up</span>
             <span class="chapter-bar"><span class="chapter-bar-fill"></span></span>
           </button>
 
-          <button type="button" class="chapter-card" role="tab" aria-selected="false" data-chapter="4" data-start="99" data-end="115" data-mode="inertial">
+          <button type="button" class="chapter-card" aria-controls="val-video" data-chapter="4">
             <div class="chapter-top">
               <span class="chapter-num">05</span>
-              <span class="chapter-time">01:39</span>
+              <span class="chapter-time"></span>
             </div>
-            <span class="chapter-title" data-i18n="ch5_title">Stair Return 2</span>
+            <span class="chapter-title" data-i18n="ch5_title">Stairs down</span>
             <span class="chapter-bar"><span class="chapter-bar-fill"></span></span>
           </button>
 
-          <button type="button" class="chapter-card" role="tab" aria-selected="false" data-chapter="5" data-start="115" data-end="130" data-mode="verified">
+          <button type="button" class="chapter-card" aria-controls="val-video" data-chapter="5">
             <div class="chapter-top">
-              <span class="chapter-num chapter-num-emerald">06</span>
-              <span class="chapter-time">01:55</span>
+              <span class="chapter-num">06</span>
+              <span class="chapter-time"></span>
             </div>
-            <span class="chapter-title" data-i18n="ch6_title">Origin Closure</span>
+            <span class="chapter-title" data-i18n="ch6_title">Final return</span>
             <span class="chapter-bar"><span class="chapter-bar-fill"></span></span>
           </button>
         </div>
@@ -368,7 +368,7 @@
               <source src="static/videos/cross_validation.mp4" type="video/mp4">
             </video>
 
-            <!-- Subtle Center Play Overlay (visible when paused) -->
+            <!-- Cover play button -->
             <button type="button" class="studio-center-play" id="val-center-play" aria-label="Play validation video">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 21 12 7 20 7 4"/></svg>
             </button>
@@ -378,17 +378,17 @@
               <div class="hud-callout" id="val-callout" data-tone="inertial">
                 <div class="hud-callout-head">
                   <span class="hud-dot" aria-hidden="true"></span>
-                  <span class="hud-badge" id="val-hud-badge">INERTIAL MODE</span>
-                  <span class="hud-step-tag" id="val-hud-step">Stage 01 / 06</span>
+                  <span class="hud-badge" id="val-hud-badge">Trajectory</span>
+                  <span class="hud-step-tag" id="val-hud-step">Loop 1</span>
                 </div>
                 <p class="hud-text" id="val-hud-text">
-                  Departing from the world origin on the starting floor and walking toward the elevator.
+                  The white trace follows the handheld sensor.
                 </p>
               </div>
 
               <div class="hud-legend" aria-hidden="true">
                 <span class="hud-legend-item"><span class="legend-swatch legend-swatch-map"></span><span data-i18n="hud_legend_map">3D Map &amp; Trajectory</span></span>
-                <span class="hud-legend-item"><span class="legend-swatch legend-swatch-cam"></span><span data-i18n="hud_legend_cam">First-Person Inset</span></span>
+                <span class="hud-legend-item"><span class="legend-swatch legend-swatch-cam"></span><span data-i18n="hud_legend_cam">Camera view</span></span>
               </div>
             </div>
           </div>
@@ -422,23 +422,15 @@
               </div>
             </div>
 
-            <!-- Proportional Color-Coded Mode Timeline -->
-            <div class="mode-timeline" id="val-timeline" role="slider" tabindex="0" aria-label="Validation video mode timeline" aria-valuemin="0" aria-valuemax="129" aria-valuenow="0">
+            <!-- Timeline segments are generated from the video cues -->
+            <div class="mode-timeline" id="val-timeline" role="slider" tabindex="0" aria-label="Validation video timeline" aria-valuemin="0" aria-valuemax="129" aria-valuenow="0">
               <div class="timeline-track">
-                <span class="tl-seg tl-inertial" style="left: 0%; width: 14.68%;"></span>
-                <span class="tl-seg tl-elevator" style="left: 14.68%; width: 13.13%;"></span>
-                <span class="tl-seg tl-inertial" style="left: 27.81%; width: 30.90%;"></span>
-                <span class="tl-seg tl-elevator" style="left: 58.71%; width: 17.77%;"></span>
-                <span class="tl-seg tl-inertial" style="left: 76.48%; width: 12.36%;"></span>
-                <span class="tl-seg tl-verified" style="left: 88.84%; width: 11.16%;"></span>
-                <span class="tl-marker" style="left: 47.89%;"></span>
-                <span class="tl-marker" style="left: 97.33%;"></span>
                 <span class="tl-playhead" id="val-playhead" style="left: 0%;"></span>
               </div>
               <div class="timeline-legend">
-                <span class="tl-key"><i class="tl-dot tl-dot-inertial"></i><span data-i18n="tl_key_inertial">Inertial (Corridor / Stairs)</span></span>
-                <span class="tl-key"><i class="tl-dot tl-dot-elevator"></i><span data-i18n="tl_key_elevator">Non-Inertial (Elevator Ride + Exit ZUPT)</span></span>
-                <span class="tl-key"><i class="tl-dot tl-dot-verified"></i><span data-i18n="tl_key_verified">Origin Loop Closure (01:02 &amp; 02:06)</span></span>
+                <span class="tl-key"><i class="tl-dot tl-dot-inertial"></i><span data-i18n="tl_key_inertial">Approach &amp; stairs</span></span>
+                <span class="tl-key"><i class="tl-dot tl-dot-elevator"></i><span data-i18n="tl_key_elevator">Elevator ride &amp; stop</span></span>
+                <span class="tl-key"><i class="tl-dot tl-dot-verified"></i><span data-i18n="tl_key_verified">Back at start</span></span>
               </div>
             </div>
           </div>

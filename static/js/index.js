@@ -310,7 +310,7 @@ async function playVideoAt(video, seconds) {
   const speedBtns = Array.from(document.querySelectorAll('.speed-btn[data-speed]'));
 
   if (valVideo && chapterBtns.length > 0) {
-    const FALLBACK_DURATION = 129.45;
+    const FALLBACK_DURATION = 129.4;
 
     function getActiveDict() {
       const api = window.ELEVATOR_I18N;
@@ -318,9 +318,58 @@ async function playVideoAt(video, seconds) {
       return api.translations[api.current] || api.translations.en;
     }
 
-    function getHudCues() {
-      const dict = getActiveDict();
-      return (dict && dict.hudCues) ? dict.hudCues : [];
+    // Video seconds, keyed to the camera inset and trajectory, not sensor timestamps.
+    // A highlight is a jump target. Outside its interval no card is selected.
+    const cues = [
+      { start: 0,    key: 'depart' },
+      { start: 6,    key: 'wait' },
+      { start: 16.3, key: 'board' },
+      { start: 26,   key: 'down',    tone: 'elevator', highlight: true },
+      { start: 33.5, key: 'stop',    tone: 'elevator' },
+      { start: 35.5, key: 'lower' },
+      { start: 44.6, key: 'climb',   highlight: true },
+      { start: 50.8, key: 'walk' },
+      { start: 60,   key: 'first',   tone: 'verified', highlight: true },
+      { start: 67,   key: 'again' },
+      { start: 70,   key: 'wait' },
+      { start: 81,   key: 'board' },
+      { start: 90.5, key: 'up',      tone: 'elevator', highlight: true },
+      { start: 95.5, key: 'stop',    tone: 'elevator' },
+      { start: 98,   key: 'upper' },
+      { start: 108,  key: 'descend', highlight: true },
+      { start: 113,  key: 'walk' },
+      { start: 127,  key: 'final',   tone: 'verified', highlight: true }
+    ];
+    let lastCopy = null, lastCue = null;
+    const secondLoop = cues.find(c => c.key === 'again').start;
+    const highlights = cues.filter(c => c.highlight);
+    cues.forEach((cue, i) => {
+      cue.tone = cue.tone || 'inertial';
+      cue.end = cues[i + 1]?.start ?? Infinity;
+      if (cue.key === 'stop') cues[i - 1].highlightEnd = cue.end;
+    });
+
+    function drawTimeline() {
+      if (!valPlayhead) return;
+      const dur = getDuration();
+      const track = valPlayhead.parentElement;
+      track.querySelectorAll('.tl-seg, .tl-marker').forEach(el => el.remove());
+      const segments = cues.filter((cue, i) => !i || cue.tone !== cues[i - 1].tone);
+      segments.forEach((cue, i) => {
+        const end = segments[i + 1]?.start ?? dur;
+        const segment = document.createElement('span');
+        segment.className = 'tl-seg tl-' + cue.tone;
+        segment.style.left = (100 * cue.start / dur) + '%';
+        segment.style.width = (100 * (end - cue.start) / dur) + '%';
+        if (i > 0 && i < segments.length - 1) segment.style.borderRadius = '0';
+        track.insertBefore(segment, valPlayhead);
+        if (cue.tone === 'verified') {
+          const marker = document.createElement('span');
+          marker.className = 'tl-marker';
+          marker.style.left = segment.style.left;
+          track.insertBefore(marker, valPlayhead);
+        }
+      });
     }
 
     function formatTime(sec) {
@@ -347,7 +396,10 @@ async function playVideoAt(video, seconds) {
         if (valPlayLabel) valPlayLabel.textContent = isPaused ? playText : pauseText;
       }
       if (valCenterPlay) {
-        valCenterPlay.classList.toggle('is-hidden', !isPaused);
+        // Keep the origin and IMU frames visible when paused on a revisit.
+        const showCover = isPaused && valVideo.currentTime === 0;
+        valCenterPlay.classList.toggle('is-hidden', !showCover);
+        valCenterPlay.disabled = !showCover;
       }
     }
 
@@ -368,6 +420,8 @@ async function playVideoAt(video, seconds) {
         valTimecode.textContent = `${formatTime(t)} / ${formatTime(dur)}`;
       }
       if (valPlayhead) {
+        // Jump with the frame when scrubbing, interpolate only during playback.
+        valPlayhead.style.transitionDuration = valVideo.seeking || valVideo.paused ? '0s' : '';
         valPlayhead.style.left = `${pct}%`;
       }
       if (valTimeline) {
@@ -375,35 +429,28 @@ async function playVideoAt(video, seconds) {
         valTimeline.setAttribute('aria-valuenow', String(Math.round(t)));
       }
 
-      // Highlight active chapter card & update progress fill
-      chapterBtns.forEach((btn) => {
-        const start = parseFloat(btn.dataset.start);
-        const end = parseFloat(btn.dataset.end);
-        const active = t >= start && (t < end || (end >= 130 && t >= start));
+      chapterBtns.forEach((btn, i) => {
+        const cue = highlights[i];
+        const end = cue.highlightEnd ?? cue.end;
+        const active = t >= cue.start && t < end;
         btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-selected', String(active));
-
-        const fill = btn.querySelector('.chapter-bar-fill');
-        if (fill) {
-          if (t < start) {
-            fill.style.width = '0%';
-          } else if (t >= end) {
-            fill.style.width = '100%';
-          } else {
-            const localPct = Math.min(100, Math.max(0, ((t - start) / Math.max(1, end - start)) * 100));
-            fill.style.width = `${localPct}%`;
-          }
-        }
+        if (active) btn.setAttribute('aria-current', 'time');
+        else btn.removeAttribute('aria-current');
+        const progress = (t - cue.start) / (Math.min(end, dur) - cue.start);
+        btn.querySelector('.chapter-bar-fill').style.width =
+          Math.min(100, Math.max(0, progress * 100)) + '%';
       });
 
-      // Sync live HUD annotation callout
-      const cues = getHudCues();
-      const cue = cues.find((c) => t >= c.start && t < c.end) || cues[0];
-      if (cue && valCallout) {
+      const dict = getActiveDict();
+      const cue = cues.find(c => t < c.end);
+      const copy = dict?.hudCues?.[cue.key];
+      if (copy && valCallout && (copy !== lastCopy || cue !== lastCue)) {
+        lastCopy = copy;
+        lastCue = cue;
         valCallout.dataset.tone = cue.tone;
-        if (valHudBadge) valHudBadge.textContent = cue.badge;
-        if (valHudStep) valHudStep.textContent = cue.stage;
-        if (valHudText) valHudText.textContent = cue.text;
+        if (valHudBadge) valHudBadge.textContent = copy.badge;
+        if (valHudStep) valHudStep.textContent = dict.loopNames[t < secondLoop ? 0 : 1];
+        if (valHudText) valHudText.textContent = copy.text;
       }
     }
 
@@ -412,10 +459,14 @@ async function playVideoAt(video, seconds) {
       playVideoAt(valVideo, target);
     }
 
-    chapterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        seekAndPlay(parseFloat(btn.dataset.start) || 0);
-      });
+    chapterBtns.forEach((btn, i) => {
+      const cue = highlights[i];
+      btn.dataset.mode = cue.tone;
+      const num = btn.querySelector('.chapter-num');
+      if (cue.tone === 'elevator') num.classList.add('chapter-num-warm');
+      if (cue.tone === 'verified') num.classList.add('chapter-num-emerald');
+      btn.querySelector('.chapter-time').textContent = formatTime(cue.start);
+      btn.addEventListener('click', () => seekAndPlay(cue.start));
     });
 
     if (valPlayBtn) {
@@ -487,8 +538,14 @@ async function playVideoAt(video, seconds) {
       });
     }
 
+    drawTimeline();
+    valVideo.addEventListener('durationchange', drawTimeline);
     valVideo.addEventListener('timeupdate', syncValidationUI);
-    valVideo.addEventListener('seeked', syncValidationUI);
+    valVideo.addEventListener('seeking', syncValidationUI);
+    valVideo.addEventListener('seeked', () => {
+      syncValidationUI();
+      syncPlayState();
+    });
     valVideo.addEventListener('loadedmetadata', syncValidationUI);
     valVideo.addEventListener('play', syncPlayState);
     valVideo.addEventListener('pause', syncPlayState);
