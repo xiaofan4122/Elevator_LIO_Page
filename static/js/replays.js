@@ -367,11 +367,33 @@
   function timestamp(s) {
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
+  const zhText = {
+    'Our recordings': '自采数据', 'Public datasets': '公开数据集', Community: '社区',
+    Mall: '商场', Campus: '校园', Office: '办公楼', Dormitory: '宿舍', 'Additional sequences': '补充序列',
+    Chapters: '章节', Boarding: '进入电梯', 'First ascent': '首次上行', 'High point': '最高点', Exit: '走出电梯',
+    Descent: '下行', 'Zero-state update': '零状态更新', 'Lap drift': '绕行高度漂移',
+    Ascent: '上行', Maps: '地图', 'Map zoom': '放大地图', 'Floors and endpoint': '楼层与终点'
+  };
+  function labelFor(text) {
+    return document.documentElement.lang.startsWith('zh') && Object.hasOwn(zhText, text) ? zhText[text] : text;
+  }
+  function showChapters(id) {
+    const cues = chapters[id] || [];
+    menu.replaceChildren(new Option(labelFor('Chapters'), ''), ...cues.map(([at, label]) =>
+      new Option(timestamp(at) + '   ' + labelFor(label), String(at))));
+    menu.parentElement.hidden = !cues.length;
+  }
+  window.addEventListener('elevator:langchange', () => {
+    for (const btn of sources.children) btn.firstChild.textContent = labelFor(btn.dataset.source);
+    for (const heading of list.querySelectorAll('h3')) heading.textContent = labelFor(heading.dataset.group);
+    showChapters(list.querySelector('[aria-current]')?.dataset.sequence);
+  });
   function showSource(source) {
     const rows = [];
     for (const [group, records] of Object.entries(library[source])) {
       const heading = document.createElement('h3');
-      heading.textContent = group;
+      heading.dataset.group = group;
+      heading.textContent = labelFor(group);
       rows.push(heading);
       for (const [id] of records) {
         const item = items.get(id);
@@ -444,10 +466,7 @@
       playButton.setAttribute('aria-label', 'Play ' + item.group + ' · ' + item.name);
       video.controls = false;
       video.setAttribute('aria-label', item.group + ' · ' + item.name);
-      const cues = chapters[id] || [];
-      menu.replaceChildren(new Option('Chapters', ''), ...cues.map(([at, label]) =>
-        new Option(timestamp(at) + '   ' + label, String(at))));
-      menu.parentElement.hidden = !cues.length;
+      showChapters(id);
       active = item;
       last.set(item.source, id);
     }
@@ -475,7 +494,7 @@
     }
     const total = document.createElement('span');
     total.textContent = count;
-    button.append(source, total);
+    button.append(labelFor(source), total);
     button.addEventListener('click', () => select(last.get(source), true));
     sources.append(button);
   }
@@ -496,8 +515,8 @@
   if (items.has(location.hash.slice(1))) followLink();
   else select('mall2');
   document.addEventListener('play', event => {
-    if (event.target.tagName !== 'VIDEO') return;
-    document.querySelectorAll('video').forEach(video => {
+    if (event.target.tagName !== 'VIDEO' || event.target.classList.contains('cloud-film')) return;
+    document.querySelectorAll('video:not(.cloud-film)').forEach(video => {
       if (video !== event.target) video.pause();
     });
   }, true);
