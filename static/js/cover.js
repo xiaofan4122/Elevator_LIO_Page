@@ -217,13 +217,13 @@
   function projection(view,w,h) {
     const [az,el,dx,dy]=view.camera;
     const phase=view.time*Math.PI/7000;
-    const a=az+view.yaw+.095*Math.sin(phase);
-    const b=el+view.pitch+.036*Math.cos(phase);
+    const a=az+(Math.PI/2-az)*.12+view.yaw+.06*Math.sin(phase);
+    const b=el*.74+view.pitch+.022*Math.cos(phase);
     const ca=Math.cos(a),sa=Math.sin(a),sb=Math.sin(b),cb=Math.cos(b);
     const [, , ,zoom,panX,panY]=scenes[view.index];
-    const scale=2*zoom*Math.max(w,.91*h)*(1+.02*Math.cos(phase));
+    const scale=2*zoom*view.magnification*Math.max(w,.91*h);
     const sx=scale/w,sy=scale/h;
-    return [[ca*sx,sa*sx,0,(dx+panX)*2],[-sa*sb*sy,ca*sb*sy,cb*sy,-(dy+panY)*2]];
+    return [[ca*sx,sa*sx,0,(dx+panX+view.shiftX)*2],[-sa*sb*sy,ca*sb*sy,cb*sy,-(dy+panY+view.shiftY)*2]];
   }
 
   // Intervals of nonzero elevator displacement (Ez), indexed on the same
@@ -332,8 +332,10 @@
     const points=unpack(cloud);
     if (motion && scene && scene.count===points.length/6) outgoing=scene;
     renderer.upload(points);
-    scene={camera:cloud.camera,route:cloud.route,count:points.length/6,index,time:0,yaw:0,pitch:0,still:!motion};
+    scene={camera:cloud.camera,route:cloud.route,count:points.length/6,index,time:0,yaw:0,pitch:0,still:!motion,
+           shiftX:0,shiftY:0,magnification:1};
     coast=null;
+    zoomUntil=0;
     current=index;
     elapsed=change=hold=0;
     if (!canvas.isConnected) layer.replaceChildren(canvas,trace);
@@ -530,11 +532,11 @@
   // positive screen Y increases elevation. Keep a little momentum on release.
   const radiansPerPixel=.005;
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
-  let coast=null;
+  let coast=null, zoomUntil=0;
 
   function follow(dt) {
     const input=drag?.active?drag:coast;
-    if (!input || !scene) return;
+    if (!input || input.pan || !scene) return;
     if (coast) {
       const decay=Math.exp(-dt/165);
       const travel=165*(1-decay);
@@ -543,7 +545,7 @@
       input.vx*=decay;
       input.vy*=decay;
     }
-    const base=scene.camera[1];
+    const base=scene.camera[1]*.74;
     input.pitch=clamp(input.pitch+base,-1.47,1.47)-base;
     const gain=reduced.matches?1:1-Math.exp(-dt/32);
     const dx=(input.yaw-scene.yaw)*gain;
@@ -558,10 +560,17 @@
         Math.abs(input.yaw-scene.yaw)+Math.abs(input.pitch-scene.pitch)<.0003) coast=null;
   }
 
+  // Keep browser shortcuts and link menus outside the point-cloud controls.
+  const interactive=target=>target.closest('a,button,input,select,textarea');
+  hero.addEventListener('contextmenu',e=>{
+    if (scene && e.button===2 && !interactive(e.target)) e.preventDefault();
+  });
   hero.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button!==0 || !scene || e.target.closest('a,button')) return;
+    if (!e.isPrimary || e.button>2 || !scene || interactive(e.target)) return;
+    const pan=e.button===1 || e.button===2;
+    if (pan) e.preventDefault();
     coast=null;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,pan,
           yaw:scene.yaw,pitch:scene.pitch,vx:0,vy:0,active:false};
     hero.setPointerCapture(e.pointerId);
   });
@@ -573,6 +582,16 @@
       drag.active=true;
       disperse(true);
       if (!motion) sync();
+    }
+    if (drag.pan) {
+      for (const view of [scene,outgoing]) {
+        if (!view) continue;
+        view.shiftX+=dx/layer.clientWidth;
+        view.shiftY+=dy/layer.clientHeight;
+      }
+      drag.x=e.clientX;
+      drag.y=e.clientY;
+      return;
     }
     const dt=clamp(e.timeStamp-drag.time,4,100);
     const weight=1-Math.exp(-dt/42);
@@ -590,8 +609,9 @@
     if (drag.active) {
       const strength=e.type==='pointerup' && !reduced.matches ?
         Math.exp(-Math.max(0,e.timeStamp-drag.time-12)/45):0;
-      coast={yaw:drag.yaw,pitch:drag.pitch,vx:clamp(drag.vx*strength,-.004,.004),
+      if (!drag.pan) coast={yaw:drag.yaw,pitch:drag.pitch,vx:clamp(drag.vx*strength,-.004,.004),
             vy:clamp(drag.vy*strength,-.003,.003)};
+      if (e.type==='pointerup' && e.pointerType==='mouse') zoomUntil=performance.now()+2000;
       disperse(false);
       hold=performance.now()+6500;
     }
@@ -599,10 +619,36 @@
     if (!motion) sync();
   }
   for (const type of ['pointerup','pointercancel','lostpointercapture']) hero.addEventListener(type,release);
+  // A wheel event never extends the two seconds granted by a completed drag.
+  hero.addEventListener('wheel',e=>{
+    const now=performance.now();
+    if (!scene || drag || now>=zoomUntil || !e.deltaY || e.ctrlKey || e.metaKey ||
+        !e.cancelable || interactive(e.target)) return;
+    e.preventDefault();
+    const rect=layer.getBoundingClientRect();
+    const x=(e.clientX-rect.left)/rect.width-.5;
+    const y=(e.clientY-rect.top)/rect.height-.5;
+    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?rect.height:1);
+    const factor=Math.exp(-clamp(pixels,-240,240)*.00165);
+    for (const view of [scene,outgoing]) {
+      if (!view) continue;
+      const magnification=clamp(view.magnification*factor,.4,4);
+      const ratio=magnification/view.magnification;
+      // Zoom about the cursor in the same orthographic projection as the trace.
+      const [, , , ,panX,panY]=scenes[view.index];
+      view.shiftX+=(x-view.camera[2]-panX-view.shiftX)*(1-ratio);
+      view.shiftY+=(y-view.camera[3]-panY-view.shiftY)*(1-ratio);
+      view.magnification=magnification;
+    }
+    hold=now+6500;
+    if (!motion) render();
+  },{passive:false});
   hero.addEventListener('dblclick',e=>{
-    if (!scene || outgoing || e.target.closest('a,button')) return;
+    if (!scene || outgoing || e.button!==0 || interactive(e.target)) return;
     coast=null;
-    scene.yaw=scene.pitch=0;
+    zoomUntil=0;
+    scene.yaw=scene.pitch=scene.shiftX=scene.shiftY=0;
+    scene.magnification=1;
     render();
   });
   canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); cancelAnimationFrame(frame); });
