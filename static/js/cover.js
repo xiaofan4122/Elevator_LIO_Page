@@ -12,15 +12,27 @@
       gl.deleteShader(s);
     }
     shader(gl.VERTEX_SHADER, `
-      attribute vec3 xyz, rgb;
-      uniform vec4 rowX, rowY;
-      uniform float size;
+      attribute vec3 xyz, rgb, prevXYZ, prevRGB;
+      uniform vec4 rowX, rowY, oldX, oldY;
+      uniform float size, progress;
       varying lowp vec3 color;
       void main(){
         vec4 p = vec4(xyz, 1.);
-        gl_Position = vec4(dot(rowX,p), dot(rowY,p), 0., 1.);
-        gl_PointSize = size;
+        vec2 pos = vec2(dot(rowX,p),dot(rowY,p));
         color = rgb;
+        if (progress < 1.) {
+          vec4 q = vec4(prevXYZ, 1.);
+          vec2 origin = vec2(dot(oldX,q),dot(oldY,q));
+          float seed = fract(prevRGB.r*37. + rgb.b*71.);
+          float delay = .21*clamp(.5+.5*origin.x,0.,1.) + .12*seed;
+          float t = smoothstep(delay,delay+.67,progress);
+          vec2 delta = pos-origin;
+          float arc = t*(1.-t)*(.68+seed*.7);
+          pos = mix(origin,pos,t) + vec2(-delta.y*.62,delta.x)*arc;
+          color = mix(prevRGB,rgb,t) + vec3(.15,.25,.28)*arc;
+        }
+        gl_Position = vec4(pos,0.,1.);
+        gl_PointSize = size;
       }`);
     shader(gl.FRAGMENT_SHADER, `
       precision mediump float;
@@ -35,20 +47,34 @@
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(5/255,12/255,23/255,1);
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    for (const [name,offset] of [['xyz',0],['rgb',12]]) {
-      const index = gl.getAttribLocation(program,name);
-      gl.enableVertexAttribArray(index);
-      gl.vertexAttribPointer(index,3,gl.FLOAT,false,24,offset);
+    let current=gl.createBuffer(), previous=gl.createBuffer();
+    function bind(buffer,position,color) {
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      for (const [name,offset] of [[position,0],[color,12]]) {
+        const i=gl.getAttribLocation(program,name);
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,offset);
+      }
     }
-    const [x,y,size] = ['rowX','rowY','size'].map(key=>gl.getUniformLocation(program,key));
+    const [x,y,ox,oy,size,progress]=['rowX','rowY','oldX','oldY','size','progress']
+      .map(key=>gl.getUniformLocation(program,key));
+    let ready=false;
     return {
-      upload(points) { gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW); },
-      draw(rowX,rowY,count) {
+      upload(points) {
+        [current,previous]=[previous,current];
+        bind(current,'xyz','rgb');
+        gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
+        bind(ready?previous:current,'prevXYZ','prevRGB');
+        ready=true;
+      },
+      draw([rowX,rowY],[oldX,oldY],amount,count) {
         gl.viewport(0,0,canvas.width,canvas.height);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform4fv(x,rowX);
         gl.uniform4fv(y,rowY);
+        gl.uniform4fv(ox,oldX);
+        gl.uniform4fv(oy,oldY);
+        gl.uniform1f(progress,amount);
         gl.uniform1f(size, Math.max(2.15,Math.max(canvas.width,canvas.height*1.25)/790));
         gl.drawArrays(gl.POINTS,0,count);
       }
@@ -58,16 +84,16 @@
   // Bilinear splats keep subpixel motion smooth without GPU acceleration.
   function softwareRenderer(canvas) {
     const ctx = canvas.getContext('2d', {alpha:false});
-    let points, frame, pixels, words;
-    function plot(pos,i,a) {
-      pixels[pos] += (points[i+3]*255-pixels[pos])*a;
-      pixels[pos+1] += (points[i+4]*255-pixels[pos+1])*a;
-      pixels[pos+2] += (points[i+5]*255-pixels[pos+2])*a;
+    let points, previous, frame, pixels, words, r, g, b;
+    function plot(pos,a) {
+      pixels[pos] += (r-pixels[pos])*a;
+      pixels[pos+1] += (g-pixels[pos+1])*a;
+      pixels[pos+2] += (b-pixels[pos+2])*a;
     }
     return {
       software:true,
-      upload(data) { points=data; },
-      draw(rx,ry,count) {
+      upload(data) { previous=points; points=data; },
+      draw([rx,ry],[ox,oy],amount,count) {
         const w=canvas.width,h=canvas.height;
         if (!frame || frame.width!==w || frame.height!==h) {
           frame=ctx.createImageData(w,h);
@@ -77,14 +103,32 @@
         words.fill(0xff170c05);
         for (let i=0;i<count*6;i+=6) {
           const x=points[i],y=points[i+1],z=points[i+2];
-          const u=(1+rx[0]*x+rx[1]*y+rx[2]*z+rx[3])*.5*w;
-          const v=(1-ry[0]*x-ry[1]*y-ry[2]*z-ry[3])*.5*h;
+          let u=rx[0]*x+rx[1]*y+rx[2]*z+rx[3];
+          let v=ry[0]*x+ry[1]*y+ry[2]*z+ry[3];
+          r=points[i+3]; g=points[i+4]; b=points[i+5];
+          if (amount<1) {
+            const X=previous[i],Y=previous[i+1],Z=previous[i+2];
+            const fromX=ox[0]*X+ox[1]*Y+ox[2]*Z+ox[3];
+            const fromY=oy[0]*X+oy[1]*Y+oy[2]*Z+oy[3];
+            const seed=(previous[i+3]*37+b*71)%1;
+            const delay=.21*Math.min(1,Math.max(0,.5+.5*fromX))+.12*seed;
+            let t=Math.min(1,Math.max(0,(amount-delay)/.67));
+            t=t*t*(3-2*t);
+            const arc=t*(1-t)*(.68+seed*.7), dx=u-fromX, dy=v-fromY;
+            u=fromX+dx*t-dy*.62*arc;
+            v=fromY+dy*t+dx*arc;
+            r=previous[i+3]*(1-t)+r*t+.15*arc;
+            g=previous[i+4]*(1-t)+g*t+.25*arc;
+            b=previous[i+5]*(1-t)+b*t+.28*arc;
+          }
+          r*=255; g*=255; b*=255;
+          u=(1+u)*.5*w; v=(1-v)*.5*h;
           if (u<0 || v<0 || u>=w-1 || v>=h-1) continue;
-          const pos=((v|0)*w+(u|0))*4, a=u-(u|0), b=v-(v|0);
-          plot(pos,i,(1-a)*(1-b));
-          plot(pos+4,i,a*(1-b));
-          plot(pos+w*4,i,(1-a)*b);
-          plot(pos+w*4+4,i,a*b);
+          const pos=((v|0)*w+(u|0))*4, a=u-(u|0), f=v-(v|0);
+          plot(pos,(1-a)*(1-f));
+          plot(pos+4,a*(1-f));
+          plot(pos+w*4,(1-a)*f);
+          plot(pos+w*4+4,a*f);
         }
         ctx.putImageData(frame,0,0);
       }
@@ -111,6 +155,7 @@
     }
     return points;
   }
+
   const abstract = document.querySelector('.abstract-toggle');
   const panel = document.getElementById(abstract.getAttribute('aria-controls'));
   panel.hidden = true;
@@ -125,16 +170,21 @@
   const controls = hero.querySelector('.scene-controls');
   const toggle = controls.querySelector('.scene-toggle');
   const scenes = [
-    ['campus3','Campus 3','校园 3',.94,-.045,0], ['office1','Office 1','办公楼 1',.91,-.056,.02],
-    ['campus1','Campus 1','校园 1',1,0,0], ['office9','Office 9','办公楼 9',.96,.044,0],
-    ['campus4','Campus 4','校园 4',.93,.052,.065]
+    ['campus3','Campus 3','校园 3',.85,-.016,-.02], ['office1','Office 1','办公楼 1',.91,-.056,.02],
+    ['campus1','Campus 1','校园 1',.735,0,-.045], ['office9','Office 9','办公楼 9',.76,-.018,0],
+    ['campus4','Campus 4','校园 4',.665,.037,-.029]
   ];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const views = [{},{}];
-  const cache = new Map();
-  let current=0, target=0, active=0, elapsed=0, last=0, frame=0;
+  const canvas=document.createElement('canvas');
+  const trace=document.createElement('canvas');
+  const pen=trace.getContext('2d');
+  canvas.className='cloud-film';
+  trace.className='cloud-trace';
+  const cache=new Map();
+  const transferTime=1650;
+  let renderer, scene, outgoing, drag, pending;
+  let current=0, target=0, elapsed=0, last=0, frame=0, change=0, hold=0;
   let visible=false, motion=!reduced.matches, loading=false;
-
   function labels() {
     const zh=document.documentElement.lang.startsWith('zh');
     const number=n=>String(n).padStart(2,'0');
@@ -150,7 +200,7 @@
   function load(id) {
     if (!cache.has(id)) cache.set(id,new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='static/cover/'+id+'.js';
+      script.src='static/cover/'+id+'.js?v=3';
       script.onload=()=>{
         script.remove();
         if (script.cloud) resolve(script.cloud);
@@ -162,86 +212,200 @@
     return cache.get(id);
   }
 
-  function render(view) {
-    const {canvas,renderer,camera,count}=view;
-    if (!renderer) return;
+  // The camera is shared by the point and trajectory layers. Drag offsets
+  // persist independently of the slow, periodic orbit.
+  function projection(view,w,h) {
+    const [az,el,dx,dy]=view.camera;
+    const phase=view.time*Math.PI/7000;
+    const a=az+view.yaw+.095*Math.sin(phase);
+    const b=el+view.pitch+.036*Math.cos(phase);
+    const ca=Math.cos(a),sa=Math.sin(a),sb=Math.sin(b),cb=Math.cos(b);
+    const [, , ,zoom,panX,panY]=scenes[view.index];
+    const tilt=Math.min(1,Math.abs(view.pitch));
+    const scale=2*zoom*Math.max(w,.91*h)*(1+.02*Math.cos(phase))/(1+tilt*.48);
+    const sx=scale/w,sy=scale/h;
+    return [[ca*sx,sa*sx,0,(dx+panX)*2],[-sa*sb*sy,ca*sb*sy,cb*sy,-(dy+panY)*2]];
+  }
+
+  function trajectory([rx,ry],w,h) {
+    const path=scene.route;
+    const project=(i,row)=>row[0]*path[3*i]+row[1]*path[3*i+1]+row[2]*path[3*i+2]+row[3];
+    const end=path.length/3-1;
+    const step=scene.still ? end : Math.min(1,elapsed/8800)*end;
+    const head=Math.floor(step);
+    const density=Math.max(.9,Math.min(1.6,w/1440));
+    let x=0,y=0;
+    function line(start,stop,color,width) {
+      pen.beginPath();
+      for (let i=start;i<=stop;i++) {
+        x=(1+project(i,rx))*w*.5;
+        y=(1-project(i,ry))*h*.5;
+        pen.lineTo(x,y);
+      }
+      if (stop===head && head<end) {
+        x+=((1+project(head+1,rx))*w*.5-x)*(step-head);
+        y+=((1-project(head+1,ry))*h*.5-y)*(step-head);
+        pen.lineTo(x,y);
+      }
+      pen.strokeStyle=color;
+      pen.lineWidth=width*density;
+      pen.stroke();
+    }
+    pen.lineCap='round';
+    pen.lineJoin='round';
+    line(0,end,'rgba(210,243,255,.28)',1.25);
+    line(0,head,'rgba(0,15,32,.82)',4.5);
+    line(0,head,'#f4fcff',2.35);
+    line(Math.max(0,head-54),head,'#7afffa',3);
+    const radius=(8+1.3*Math.sin(elapsed*.006))*density;
+    pen.beginPath();
+    pen.arc(x,y,radius,0,Math.PI*2);
+    pen.strokeStyle='#93fff2';
+    pen.lineWidth=1.4*density;
+    pen.stroke();
+    pen.beginPath();
+    pen.arc(x,y,4.1*density,0,Math.PI*2);
+    pen.fillStyle='white';
+    pen.shadowColor='#32fff3';
+    pen.shadowBlur=10*density;
+    pen.fill();
+    pen.shadowBlur=0;
+  }
+
+  function render() {
+    if (!scene || !renderer) return;
     const w=layer.clientWidth, h=layer.clientHeight;
+    if (!w || !h) return;
     const ratio=Math.min(devicePixelRatio,Math.sqrt((renderer.software?2600000:8500000)/(w*h)));
     const width=Math.round(w*ratio), height=Math.round(h*ratio);
-    if (!width || !height) return;
-    if (canvas.width!==width) canvas.width=width;
-    if (canvas.height!==height) canvas.height=height;
-    const [az,el,dx,dy]=camera, phase=elapsed*Math.PI/7000;
-    const a=az+.095*Math.sin(phase), b=el+.036*Math.cos(phase);
-    const ca=Math.cos(a),sa=Math.sin(a),sb=Math.sin(b),cb=Math.cos(b);
-    const [, , ,zoom,panX,panY]=scenes[current];
-    const scale=2*zoom*Math.max(w,1.21*h)*(1+.02*Math.cos(phase));
-    const sx=scale/w,sy=scale/h;
-    renderer.draw([ca*sx,sa*sx,0,(dx+panX)*2],[-sa*sb*sy,ca*sb*sy,cb*sy,-(dy+panY)*2],count);
+    for (const c of [canvas,trace]) {
+      if (c.width!==width) c.width=width;
+      if (c.height!==height) c.height=height;
+    }
+    const camera=projection(scene,w,h);
+    const from=outgoing?projection(outgoing,w,h):camera;
+    renderer.draw(camera,from,outgoing?change/transferTime:1,scene.count);
+    pen.setTransform(width/w,0,0,height/h,0,0);
+    pen.clearRect(0,0,w,h);
+    if (!outgoing) trajectory(camera,w,h);
+  }
+
+  function present(next) {
+    if (drag || outgoing) { pending=next; return; }
+    const {cloud,index}=next;
+    if (!renderer) renderer=pointRenderer(canvas);
+    const points=unpack(cloud);
+    if (motion && scene && scene.count===points.length/6) outgoing=scene;
+    renderer.upload(points);
+    scene={camera:cloud.camera,route:cloud.route,count:points.length/6,index,time:0,yaw:0,pitch:0,still:!motion};
+    current=index;
+    elapsed=change=hold=0;
+    if (!canvas.isConnected) layer.replaceChildren(canvas,trace);
+    render();
+    sync();
   }
 
   async function show(index) {
     target=index;
+    pending=null;
     loading=true;
     const id=scenes[index][0];
-    const next=views[1-active];
     let cloud;
-    try { cloud=await load(id); } catch { cache.delete(id); }
+    try {
+      cloud=await load(id);
+    } catch {
+      cache.delete(id);
+    }
     if (index!==target || !loading) return;
-    let incoming;
-    if (cloud) {
-      try {
-        if (!next.canvas) {
-          next.canvas=document.createElement('canvas');
-          next.renderer=pointRenderer(next.canvas);
-          next.canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); next.renderer=null; if (next===views[active]) show(current); });
-        }
-        const data=unpack(cloud);
-        next.renderer.upload(data);
-        next.camera=cloud.camera;
-        next.count=data.length/6;
-        incoming=next.canvas;
-      } catch { next.renderer=null; next.canvas=null; }
-    }
-    if (!incoming) {
-      incoming=new Image();
-      incoming.src='static/cover/'+id+'.webp';
-      try { await incoming.decode(); } catch { if (index===target) { loading=false; elapsed=0; } return; }
-      if (index!==target || !loading) return;
-      next.renderer=null;
-      next.canvas=null;
-    }
-    incoming.className='cloud-film';
-    const old=layer.lastElementChild;
-    old.getAnimations().forEach(a=>a.finish());
-    active=1-active;
-    current=index;
-    elapsed=0;
     loading=false;
-    render(next);
-    layer.append(incoming);
-    const fade=incoming.animate([{opacity:0},{opacity:1}],{duration:reduced.matches?0:950,easing:'ease-in-out'});
-    fade.onfinish=()=>{ if (layer.lastElementChild!==old) old.remove(); };
-    labels();
-    sync();
+    if (cloud?.route) {
+      present({cloud,index});
+    } else {
+      // Keep the current map in place if the next download fails.
+      elapsed=0;
+      if (!scene) layer.querySelector('img').src='static/cover/'+id+'.webp';
+    }
   }
 
   function tick(now) {
     frame=requestAnimationFrame(tick);
-    const view=views[active];
-    if (last && now-last < (view.renderer?.software ? 32 : 15)) return;
-    if (last) elapsed+=Math.min(500,now-last);
+    if (last && now-last < (renderer?.software?32:15)) return;
+    const dt=last?Math.min(120,now-last):0;
     last=now;
-    render(view);
-    if (elapsed>7200 && elapsed<10000 && !loading && !navigator.connection?.saveData) load(scenes[(current+1)%scenes.length][0]).catch(()=>{});
-    if (elapsed>10000 && !loading) show((current+1)%scenes.length);
+    if (outgoing) {
+      change+=dt;
+      if (change>=transferTime) outgoing=null;
+    } else if (scene) {
+      scene.still=false;
+      scene.time+=dt;
+      elapsed+=dt;
+    }
+    if (!drag && !outgoing && pending) {
+      const next=pending;
+      pending=null;
+      present(next);
+      return;
+    }
+    render();
+    if (drag || loading || outgoing || !scene) return;
+    const next=(current+1)%scenes.length;
+    if (elapsed>7200 && !navigator.connection?.saveData && !cache.has(scenes[next][0])) {
+      load(scenes[next][0]).catch(()=>{});
+    }
+    if (elapsed>11000 && now>hold) show(next);
   }
   function sync() {
     cancelAnimationFrame(frame);
     last=0;
     labels();
+    if (!motion) {
+      outgoing=null;
+      if (pending && !drag) {
+        const next=pending;
+        pending=null;
+        present(next);
+        return;
+      }
+      render();
+    }
     if (visible && !document.hidden && motion) frame=requestAnimationFrame(tick);
   }
+
+  // Leave links, controls, vertical touch scrolling and pinch zoom to the browser.
+  hero.addEventListener('pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0 || !scene || e.target.closest('a,button')) return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:scene.yaw,pitch:scene.pitch};
+    if (outgoing) drag.source={yaw:outgoing.yaw,pitch:outgoing.pitch};
+    hero.setPointerCapture(e.pointerId);
+    hero.classList.add('is-orbiting');
+  });
+  hero.addEventListener('pointermove',e=>{
+    if (drag?.id!==e.pointerId) return;
+    scene.yaw=drag.yaw+(e.clientX-drag.x)*Math.PI*1.3/layer.clientWidth;
+    const pitch=scene.camera[1]+drag.pitch+(e.clientY-drag.y)*2.5/layer.clientHeight;
+    scene.pitch=Math.max(-1.45,Math.min(1.45,pitch))-scene.camera[1];
+    if (outgoing && drag.source) {
+      outgoing.yaw=drag.source.yaw+scene.yaw-drag.yaw;
+      outgoing.pitch=drag.source.pitch+scene.pitch-drag.pitch;
+    }
+    if (!motion) render();
+  });
+  function release(e) {
+    if (drag?.id!==e.pointerId) return;
+    drag=null;
+    hero.classList.remove('is-orbiting');
+    hold=performance.now()+6500;
+    if (!motion) sync();
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) hero.addEventListener(type,release);
+  hero.addEventListener('dblclick',e=>{
+    if (scene && !outgoing && !e.target.closest('a,button')) {
+      scene.yaw=scene.pitch=0;
+      render();
+    }
+  });
+  canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); cancelAnimationFrame(frame); });
+  canvas.addEventListener('webglcontextrestored',()=>{ renderer=scene=outgoing=null; show(current); });
   controls.hidden=false;
   controls.querySelector('.scene-prev').onclick=()=>show((target+scenes.length-1)%scenes.length);
   controls.querySelector('.scene-next').onclick=()=>show((target+1)%scenes.length);
@@ -249,10 +413,10 @@
   window.addEventListener('elevator:langchange',labels);
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',()=>{ motion=!reduced.matches; sync(); });
-  new ResizeObserver(()=>render(views[active])).observe(layer);
+  new ResizeObserver(render).observe(layer);
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
-    if (visible && !loading && !views[active].canvas && !cache.size) show(current);
+    if (visible && !loading && !scene && !cache.size) show(current);
     sync();
   }).observe(hero);
 })();
