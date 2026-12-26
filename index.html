@@ -53,13 +53,13 @@
   <link rel="preload" as="image" href="static/cover/campus3.webp">
   <link rel="stylesheet" href="static/css/index.css">
   <link rel="stylesheet" href="static/css/type.css">
-  <link rel="stylesheet" href="static/css/wide.css">
+  <link rel="stylesheet" href="static/css/wide.css?v=2">
 
   <!-- Scripts -->
   <script defer src="static/js/i18n.js?v=wide1"></script>
   <script defer src="static/js/index.js"></script>
   <script defer src="static/js/replays.js?v=wide1"></script>
-  <script defer src="static/js/cover.js"></script>
+  <script defer src="static/js/cover.js?v=2"></script>
 
   <!-- Structured Data for Academic Papers -->
   <script type="application/ld+json">
@@ -104,17 +104,19 @@
   <!-- Sticky Navigation -->
   <header class="site-nav" id="site-nav">
     <div class="nav-inner">
-      <a href="#top" class="nav-brand" aria-label="Elevator-LIO Home">
-        <span class="nav-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="3" width="16" height="18" rx="3"/>
-            <path d="M12 7v10"/>
-            <path d="m9 10 3-3 3 3"/>
-            <path d="m9 14 3 3 3-3"/>
-          </svg>
-        </span>
-        <span class="nav-brand-text">Elevator-LIO</span>
-      </a>
+      <div class="nav-brand">
+        <div class="brand-logos">
+          <a href="#top" aria-label="SJTU · Elevator-LIO Home">
+            <img class="university-seal" src="static/images/sjtu.png" alt="">
+          </a>
+          <a class="lab-logo" href="https://github.com/QT-SLAM" target="_blank"
+             rel="noopener noreferrer" aria-label="QT-SLAM on GitHub">
+            <img class="on-dark" src="static/images/slam-dark.png" alt="">
+            <img class="on-light" src="static/images/slam-light.png" alt="">
+          </a>
+        </div>
+        <a class="nav-brand-text" href="#top">Elevator-LIO</a>
+      </div>
 
       <nav class="nav-links" aria-label="Page sections">
         <a href="#abstract" class="nav-link" data-section="abstract" data-i18n="nav_abstract">Overview</a>
@@ -166,7 +168,7 @@
     <!-- Hero Section -->
     <section class="hero-section" id="top" aria-labelledby="project-title">
       <div class="cloud-layer" aria-hidden="true">
-        <video class="cloud-film" muted loop playsinline preload="none" poster="static/cover/campus3.webp"></video>
+        <img class="cloud-film" src="static/cover/campus3.webp" alt="" fetchpriority="high">
       </div>
       <div class="hero-header">
         <h1 id="project-title" class="publication-title" data-i18n-html="hero_title_html"><span class="project-name">Elevator-LIO</span> <span class="project-topic">Continuous localization across floors</span></h1>
@@ -210,8 +212,8 @@
         </div>
       </div>
       <div class="cover-foot">
-        <div class="scene-caption" aria-live="polite">
-          <span class="scene-number">01</span><span class="scene-rule"></span><span class="scene-name">Campus 3</span>
+        <div class="scene-caption">
+          <span class="scene-number">01 / 05</span><span class="scene-rule"></span><span class="scene-name">Campus 3</span>
         </div>
         <div class="scene-controls" role="group" aria-label="Point cloud views" hidden>
           <button class="scene-prev" type="button" aria-label="Previous view">
@@ -239,24 +241,25 @@
           <div class="intro-copy">
             <h2 class="section-title" data-i18n="abs_title">How far did the elevator move?</h2>
             <p data-i18n="intro">The cabin walls look stationary to LiDAR. Elevator‑LIO uses inertial measurements to track the elevator and the robot separately, keeping each floor aligned on one map.</p>
-            <details class="paper-details">
-              <summary data-i18n="full_abstract">Paper abstract</summary>
-              <h3>Elevator-LIO: Robust LiDAR-Inertial Odometry for Multi-Floor Navigation under Elevator-Induced Non-Inertial Motion</h3>
-        <div class="abstract-card">
-          <p data-i18n-html="abs_body_html">
-            This paper presents <strong class="hl">Elevator-LIO</strong>, a LiDAR-inertial odometry framework that maintains <strong class="hl">continuous robot localization during elevator travel</strong>. A <strong class="hl">mode-dependent iterated error-state Kalman filter</strong> jointly estimates robot motion relative to the cabin and elevator motion in the world frame, and falls back to conventional LIO in ordinary indoor environments. The <strong class="hl">mode manager</strong> detects entry and exit from LiDAR ranging statistics and estimated states. At cabin stops, <strong class="hl">zero-velocity and zero-acceleration updates</strong> suppress accumulated vertical drift. An observability analysis explains how entry conditions and stop-time constraints enable this correction. <strong class="hl">Adaptive voxel downsampling</strong> maintains a stable number of effective points as the scene scale changes. We evaluate <strong class="hl">20 self-collected sequences containing 79 elevator rides</strong>. Localization remains continuous across all sequences, with <strong class="hl">terminal height errors relative to revisited floors below 1 cm in 17 sequences</strong>. Fully automatic operation completes 18 sequences, while Campus1 and Mall1 require manual entry triggers. We also test <strong class="hl">four public M2DGR lift sequences</strong> with automatic mode switching: against independent total-station measurements, absolute net floor-height errors are <strong class="hl">0.073&ndash;0.310 m</strong>. Tests on <strong class="hl">Hilti 2022/2023</strong> show competitive performance in standard indoor scenarios.
-          </p>
-        </div>
-            </details>
+            <button class="abstract-toggle" type="button" hidden aria-expanded="false"
+                    aria-controls="paper-abstract" data-i18n="full_abstract">Paper abstract</button>
           </div>
-        <!-- Teaser Video -->
-        <figure class="teaser-stage reveal">
-          <div class="media-bezel media-bezel-dark">
-            <video muted loop playsinline controls preload="metadata" poster="static/cover/overview.webp" aria-label="Elevator-LIO cross-floor localization teaser video">
-              <source src="static/videos/main.mp4" type="video/mp4">
-            </video>
+          <div class="abstract-panel" id="paper-abstract" role="region" aria-labelledby="paper-title">
+            <h3 id="paper-title">Elevator-LIO: Robust LiDAR-Inertial Odometry for Multi-Floor Navigation under Elevator-Induced Non-Inertial Motion</h3>
+            <div class="abstract-card">
+              <p data-i18n-html="abs_body_html">
+                This paper presents <strong class="hl">Elevator-LIO</strong>, a LiDAR-inertial odometry framework that maintains <strong class="hl">continuous robot localization during elevator travel</strong>. A <strong class="hl">mode-dependent iterated error-state Kalman filter</strong> jointly estimates robot motion relative to the cabin and elevator motion in the world frame, and falls back to conventional LIO in ordinary indoor environments. The <strong class="hl">mode manager</strong> detects entry and exit from LiDAR ranging statistics and estimated states. At cabin stops, <strong class="hl">zero-velocity and zero-acceleration updates</strong> suppress accumulated vertical drift. An observability analysis explains how entry conditions and stop-time constraints enable this correction. <strong class="hl">Adaptive voxel downsampling</strong> maintains a stable number of effective points as the scene scale changes. We evaluate <strong class="hl">20 self-collected sequences containing 79 elevator rides</strong>. Localization remains continuous across all sequences, with <strong class="hl">terminal height errors relative to revisited floors below 1 cm in 17 sequences</strong>. Fully automatic operation completes 18 sequences, while Campus1 and Mall1 require manual entry triggers. We also test <strong class="hl">four public M2DGR lift sequences</strong> with automatic mode switching: against independent total-station measurements, absolute net floor-height errors are <strong class="hl">0.073&ndash;0.310 m</strong>. Tests on <strong class="hl">Hilti 2022/2023</strong> show competitive performance in standard indoor scenarios.
+              </p>
+            </div>
           </div>
-        </figure>
+          <!-- Teaser Video -->
+          <figure class="teaser-stage reveal">
+            <div class="media-bezel media-bezel-dark">
+              <video muted loop playsinline controls preload="metadata" poster="static/cover/overview.webp" aria-label="Elevator-LIO cross-floor localization teaser video">
+                <source src="static/videos/main.mp4" type="video/mp4">
+              </video>
+            </div>
+          </figure>
 
         </div>
       </div>
