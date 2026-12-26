@@ -310,6 +310,7 @@
   };
   const sources = section.querySelector('.replay-sources');
   const list = section.querySelector('.replay-list');
+  const contact = list.querySelector('.replay-contact');
   const screen = section.querySelector('.replay-screen');
   const playButton = section.querySelector('.replay-play');
   playButton.hidden = false;
@@ -388,6 +389,7 @@
   }
   const zhText = {
     'Our recordings': '自采数据', 'Public datasets': '公开数据集', Community: '社区',
+    'Contribute a dataset': '联系我，贡献数据集',
     Mall: '商场', Campus: '校园', Office: '办公楼', Dormitory: '宿舍', 'Additional sequences': '补充序列',
     Chapters: '章节', Boarding: '进入电梯', 'First ascent': '首次上行', 'High point': '最高点', Exit: '走出电梯',
     Descent: '下行', 'Zero-state update': '零状态更新', 'Lap drift': '绕行高度漂移',
@@ -403,6 +405,7 @@
     menu.parentElement.hidden = !cues.length;
   }
   window.addEventListener('elevator:langchange', () => {
+    if (contact) contact.querySelector('strong').textContent = labelFor('Contribute a dataset');
     for (const btn of sources.children) btn.firstChild.textContent = labelFor(btn.dataset.source);
     for (const heading of list.querySelectorAll('h3')) heading.textContent = labelFor(heading.dataset.group);
     showChapters(list.querySelector('[aria-current]')?.dataset.sequence);
@@ -441,6 +444,10 @@
         row.addEventListener('click', () => select(id, true, true));
         rows.push(row);
       }
+    }
+    if (source === 'Community' && contact) {
+      contact.querySelector('strong').textContent = labelFor('Contribute a dataset');
+      rows.push(contact);
     }
     list.replaceChildren(...rows);
     for (const button of sources.children) {

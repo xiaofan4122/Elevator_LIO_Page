@@ -323,3 +323,16 @@ body {font-size:clamp(16px,1.2vw,20px)}
 html {scroll-padding-top:var(--nav-height)}
 .intro-copy>p {text-wrap:pretty}
 :lang(zh) .intro-copy .section-title {letter-spacing:-.02em}
+
+.replay-contact {
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 12px;
+  margin:clamp(12px,1.4vw,26px) 8px 0;padding:clamp(16px,1.4vw,26px) 0 8px;
+  border-top:1px solid var(--border);color:var(--accent);
+}
+.replay-contact svg {grid-row:span 2}
+.replay-contact strong {font-size:clamp(15px,1.06vw,20px);font-weight:600}
+.replay-contact span {font-size:clamp(14px,.92vw,17px);color:var(--ink-body);user-select:text}
+.replay-contact:hover span {text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px) {
+  .replay-list:has(.replay-contact) {max-height:none}
+}
