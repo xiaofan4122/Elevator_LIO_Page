@@ -335,7 +335,7 @@
     scene={camera:cloud.camera,route:cloud.route,count:points.length/6,index,time:0,yaw:0,pitch:0,still:!motion,
            shiftX:0,shiftY:0,magnification:1};
     coast=null;
-    zoomUntil=0;
+    endInteraction();
     current=index;
     elapsed=change=hold=0;
     if (!canvas.isConnected) layer.replaceChildren(canvas,trace);
@@ -423,7 +423,7 @@
     dust.className='type-dust';
     dust.setAttribute('aria-hidden','true');
     hero.append(dust);
-    let particles=[], request=0, level=0, lastTime=0, hiding=false, returnAt=0;
+    let particles=[], request=0, level=0, lastTime=0, hiding=false, returnAt=0, releasedAt=0;
 
     function sample() {
       const bounds=hero.getBoundingClientRect();
@@ -480,8 +480,10 @@
       const dt=Math.min(64,now-lastTime);
       lastTime=now;
       const away=hiding || now<returnAt;
-      level=Math.min(1,Math.max(0,level+dt/(away?430:-620)));
-      const cut=Math.min(1,level*2.8);
+      // Finish a short flick's dispersal within the same two-second return.
+      const progress=away?0:Math.min(1,(now-returnAt)/(releasedAt+2000-returnAt));
+      level=away?Math.min(1,level+dt/430):1-progress*progress*(3-2*progress);
+      const cut=away?Math.min(1,level*2.8):Math.sqrt(level);
       header.style.opacity=1-cut*cut;
       header.style.maskImage='radial-gradient(circle, black '+(3.6-3.5*cut)+'px, transparent '+(4-3.5*cut)+'px)';
       ctx.clearRect(0,0,dust.width,dust.height);
@@ -518,7 +520,10 @@
         return;
       }
       if (hide && !level) sample();
-      if (!hide) returnAt=performance.now()+Math.max(90,(1-level)*430);
+      if (!hide) {
+        releasedAt=performance.now();
+        returnAt=releasedAt+(1-level)*430;
+      }
       dust.hidden=false;
       if (!request) {
         lastTime=performance.now();
@@ -532,7 +537,21 @@
   // positive screen Y increases elevation. Keep a little momentum on release.
   const radiansPerPixel=.005;
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
-  let coast=null, zoomUntil=0;
+  const interactionMs=2000;
+  let coast=null, zoomUntil=0, idleTimer=0;
+  function endInteraction() {
+    clearTimeout(idleTimer);
+    if (hero.classList.contains('is-orbiting')) disperse(false);
+    zoomUntil=0;
+  }
+  // The last drag or wheel zoom sets both the wheel deadline and the
+  // start of the lettering's return. Never bring it back mid-drag.
+  function renewInteraction() {
+    clearTimeout(idleTimer);
+    zoomUntil=performance.now()+interactionMs;
+    idleTimer=setTimeout(endInteraction,interactionMs);
+    hold=performance.now()+6500;
+  }
 
   function follow(dt) {
     const input=drag?.active?drag:coast;
@@ -580,7 +599,12 @@
     if (!drag.active) {
       if (Math.hypot(dx,dy)<5 || (e.pointerType==='touch' && Math.abs(dy)>Math.abs(dx))) return;
       drag.active=true;
-      disperse(true);
+      // A delayed scene download must not reset the camera during a gesture.
+      loading=false;
+      pending=null;
+      target=current;
+      clearTimeout(idleTimer);
+      if (!hero.classList.contains('is-orbiting')) disperse(true);
       if (!motion) sync();
     }
     if (drag.pan) {
@@ -611,18 +635,16 @@
         Math.exp(-Math.max(0,e.timeStamp-drag.time-12)/45):0;
       if (!drag.pan) coast={yaw:drag.yaw,pitch:drag.pitch,vx:clamp(drag.vx*strength,-.004,.004),
             vy:clamp(drag.vy*strength,-.003,.003)};
-      if (e.type==='pointerup' && e.pointerType==='mouse') zoomUntil=performance.now()+2000;
-      disperse(false);
-      hold=performance.now()+6500;
+      if (e.type==='pointerup') renewInteraction();
+      else endInteraction();
     }
     drag=null;
     if (!motion) sync();
   }
   for (const type of ['pointerup','pointercancel','lostpointercapture']) hero.addEventListener(type,release);
-  // A wheel event never extends the two seconds granted by a completed drag.
   hero.addEventListener('wheel',e=>{
     const now=performance.now();
-    if (!scene || drag || now>=zoomUntil || !e.deltaY || e.ctrlKey || e.metaKey ||
+    if (!scene || (!drag?.active && now>=zoomUntil) || !e.deltaY || e.ctrlKey || e.metaKey ||
         !e.cancelable || interactive(e.target)) return;
     e.preventDefault();
     const rect=layer.getBoundingClientRect();
@@ -640,13 +662,13 @@
       view.shiftY+=(y-view.camera[3]-panY-view.shiftY)*(1-ratio);
       view.magnification=magnification;
     }
-    hold=now+6500;
+    if (!drag?.active) renewInteraction();
     if (!motion) render();
   },{passive:false});
   hero.addEventListener('dblclick',e=>{
     if (!scene || outgoing || e.button!==0 || interactive(e.target)) return;
     coast=null;
-    zoomUntil=0;
+    endInteraction();
     scene.yaw=scene.pitch=scene.shiftX=scene.shiftY=0;
     scene.magnification=1;
     render();
