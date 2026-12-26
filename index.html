@@ -28,6 +28,14 @@
 
   <!-- Academic/Research Specific -->
   <meta name="citation_title" content="Elevator-LIO: Robust LiDAR-Inertial Odometry for Multi-Floor Navigation under Elevator-Induced Non-Inertial Motion">
+  <meta name="author" content="Yifan Zhang, Yudong Huang, Yuchong Zhang, Changze Li, Haoran Liu, Ming Yang, Tong Qin">
+  <meta name="citation_author" content="Yifan Zhang">
+  <meta name="citation_author" content="Yudong Huang">
+  <meta name="citation_author" content="Yuchong Zhang">
+  <meta name="citation_author" content="Changze Li">
+  <meta name="citation_author" content="Haoran Liu">
+  <meta name="citation_author" content="Ming Yang">
+  <meta name="citation_author" content="Tong Qin">
   <meta name="citation_publication_date" content="2026">
 
   <!-- Additional SEO -->
@@ -42,24 +50,31 @@
   <link rel="icon" type="image/svg+xml" href="static/images/robot-favicon.svg">
   <link rel="apple-touch-icon" href="static/images/robot-favicon.svg">
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-  <!-- Stylesheet -->
+  <link rel="preload" as="image" href="static/cover/campus3.webp">
   <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/type.css">
+  <link rel="stylesheet" href="static/css/wide.css">
 
   <!-- Scripts -->
-  <script defer src="static/js/i18n.js"></script>
+  <script defer src="static/js/i18n.js?v=wide1"></script>
   <script defer src="static/js/index.js"></script>
-  <script defer src="static/js/replays.js"></script>
+  <script defer src="static/js/replays.js?v=wide1"></script>
+  <script defer src="static/js/cover.js"></script>
 
   <!-- Structured Data for Academic Papers -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ScholarlyArticle",
+    "author": [
+      {"@type": "Person", "name": "Yifan Zhang"},
+      {"@type": "Person", "name": "Yudong Huang"},
+      {"@type": "Person", "name": "Yuchong Zhang"},
+      {"@type": "Person", "name": "Changze Li"},
+      {"@type": "Person", "name": "Haoran Liu"},
+      {"@type": "Person", "name": "Ming Yang"},
+      {"@type": "Person", "name": "Tong Qin"}
+    ],
     "headline": "Elevator-LIO: Robust LiDAR-Inertial Odometry for Multi-Floor Navigation under Elevator-Induced Non-Inertial Motion",
     "description": "Elevator-LIO is a LiDAR-inertial odometry framework designed for continuous robot localization and multi-floor navigation under elevator-induced non-inertial motion.",
     "url": "https://arxiv.org/abs/2605.24495",
@@ -102,11 +117,11 @@
       </a>
 
       <nav class="nav-links" aria-label="Page sections">
-        <a href="#abstract" class="nav-link" data-section="abstract" data-i18n="nav_abstract">Abstract</a>
+        <a href="#abstract" class="nav-link" data-section="abstract" data-i18n="nav_abstract">Overview</a>
         <a href="#replays" class="nav-link" data-section="replays" data-i18n="nav_videos">Videos</a>
         <a href="#validation" class="nav-link" data-section="validation" data-i18n="nav_validation">Validation</a>
         <a href="#dataset" class="nav-link" data-section="dataset" data-i18n="nav_dataset">Dataset</a>
-        <a href="#mapping" class="nav-link" data-section="mapping" data-i18n="nav_mapping">Mapping</a>
+        <a href="#mapping" class="nav-link" data-section="mapping" data-i18n="nav_mapping">Maps</a>
         <a href="#results" class="nav-link" data-section="results" data-i18n="nav_results">Results</a>
         <a href="#method" class="nav-link" data-section="method" data-i18n="nav_method">Method</a>
       </nav>
@@ -129,7 +144,7 @@
 
     <!-- Mobile Navigation Drawer -->
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile page sections" hidden>
-      <a href="#abstract" class="mobile-nav-link" data-i18n="nav_abstract">Abstract</a>
+      <a href="#abstract" class="mobile-nav-link" data-i18n="nav_abstract">Overview</a>
       <a href="#replays" class="mobile-nav-link" data-i18n="nav_videos">Videos</a>
       <a href="#validation" class="mobile-nav-link" data-i18n="mob_validation">Closed-Loop Validation</a>
       <a href="#dataset" class="mobile-nav-link" data-i18n="mob_dataset">Real-World Dataset</a>
@@ -149,108 +164,100 @@
   <main id="main-content">
 
     <!-- Hero Section -->
-    <section class="hero-section" id="top">
-      <div class="hero-backdrop" aria-hidden="true"></div>
-      <div class="container">
-        <div class="hero-header">
-          <div class="hero-badge">
-            <span class="hero-badge-dot" aria-hidden="true"></span>
-            <span data-i18n="hero_badge">Multi-Floor Localization &middot; LiDAR-Inertial Odometry &middot; Non-Inertial Motion</span>
-          </div>
+    <section class="hero-section" id="top" aria-labelledby="project-title">
+      <div class="cloud-layer" aria-hidden="true">
+        <video class="cloud-film" muted loop playsinline preload="none" poster="static/cover/campus3.webp"></video>
+      </div>
+      <div class="hero-header">
+        <h1 id="project-title" class="publication-title" data-i18n-html="hero_title_html"><span class="project-name">Elevator-LIO</span> <span class="project-topic">Continuous localization across floors</span></h1>
+        <p class="byline" data-i18n-html="authors_html"><span>Yifan Zhang</span> <span>Yudong Huang</span> <span>Yuchong Zhang</span> <span>Changze Li</span> <span>Haoran Liu</span> <span>Ming Yang</span> <span>Tong Qin<sup>*</sup></span></p>
+        <div class="publication-links">
+          <a href="https://arxiv.org/abs/2605.24495" target="_blank" rel="noopener" class="btn btn-arxiv">
+            <svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
+              <g transform="matrix(1.55,0,0,-1.55,-123.2,553.6)">
+                <path d="m 119.65,351.996 c -5.85,0.135 -11.194,-3.299 -13.502,-8.676 -2.196,-5.271 -0.619,-8.967 4.197,-15.865 7.055,-10.38 78.824,-96.563 78.824,-96.563 l -15.883,-14.863 c -13.381,-13.378 -13.956,-31.333 -1.51,-43.775 l 18.492,-17.613 -51.598,-63.377 c -4.006,-4.268 -6.485,-11.756 -4.248,-17.131 2.278,-5.536 7.697,-9.129 13.684,-9.07 3.834,0.096 7.433,1.874 9.838,4.861 l 61.369,57.057 94.576,-90.07 c 3.194,-3.084 7.443,-4.84 11.883,-4.91 1.604,0.004 3.198,0.245 4.732,0.715 5.779,1.806 10.249,6.418 11.871,12.252 1.3,5.474 -0.276,11.233 -4.182,15.283 l -83.086,100.012 14.879,13.834 c 11.096,10.003 11.154,27.391 0.127,37.469 l -16.295,15.631 56.256,66.443 0.074,0.086 0.066,0.09 c 5.027,6.531 7.432,11.562 4.84,17.94 -3.134,5.969 -8.697,10.29 -15.256,11.852 -0.677,0.091 -1.359,0.136 -2.043,0.137 l -0.004,-0.012 c -4.429,-0.271 -8.61,-2.131 -11.775,-5.24 l -0.131,-0.107 -0.123,-0.111 -65.207,-59.127 -89.897,86.24 c 0,0 -5.334,6.478 -10.971,6.611 z m 178.104,-33.041 c 0.479,-0.002 0.957,-0.033 1.432,-0.096 4.843,-1.333 8.956,-4.54 11.432,-8.91 1.449,-3.563 1.003,-6.457 -4.197,-13.215 l -56.059,-66.219 -26.375,25.303 64.955,58.906 c 2.339,2.415 5.465,3.911 8.813,4.217 v 0.014 z M 192.436,227.402 334.446,57.244 c 2.787,-3.489 4.529,-6.979 3.342,-10.912 -1.161,-4.303 -4.435,-7.718 -8.686,-9.057 -1.081,-0.334 -2.205,-0.504 -3.336,-0.506 -3.208,0.076 -6.27,1.356 -8.576,3.588 l -142.033,135.285 c -11.172,11.172 -9.482,26.02 1.393,36.895 z"/>
+              </g>
+            </svg>
+            <span>arXiv</span>
+          </a>
 
-          <h1 class="publication-title" data-i18n-html="hero_title_html">
-            <span class="title-accent">Elevator-LIO</span>: Robust LiDAR-Inertial Odometry for Multi-Floor Navigation under Elevator-Induced Non-Inertial Motion
-          </h1>
+          <a href="https://github.com/xiaofan4122/Elevator-LIO" target="_blank" rel="noopener" class="btn btn-code">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.97 10.97 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+            <span data-i18n="btn_code">Code</span>
+          </a>
 
-          <p class="hero-subtitle" data-i18n="hero_subtitle">
-            Continuous cross-floor state estimation and consistent multi-floor mapping across moving elevators via decoupled non-inertial IESKF propagation, event-triggered zero-state updates, and adaptive voxelization.
-          </p>
+          <a href="https://github.com/xiaofan4122/handheld" target="_blank" rel="noopener" class="btn btn-handheld">
+            <img src="static/images/handheld-pixel.png" class="pixel-icon" alt="" aria-hidden="true">
+            <span>Handheld</span>
+          </a>
 
-          <div class="publication-links">
-            <a href="https://arxiv.org/abs/2605.24495" target="_blank" rel="noopener" class="btn btn-arxiv">
-              <svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
-                <g transform="matrix(1.55,0,0,-1.55,-123.2,553.6)">
-                  <path d="m 119.65,351.996 c -5.85,0.135 -11.194,-3.299 -13.502,-8.676 -2.196,-5.271 -0.619,-8.967 4.197,-15.865 7.055,-10.38 78.824,-96.563 78.824,-96.563 l -15.883,-14.863 c -13.381,-13.378 -13.956,-31.333 -1.51,-43.775 l 18.492,-17.613 -51.598,-63.377 c -4.006,-4.268 -6.485,-11.756 -4.248,-17.131 2.278,-5.536 7.697,-9.129 13.684,-9.07 3.834,0.096 7.433,1.874 9.838,4.861 l 61.369,57.057 94.576,-90.07 c 3.194,-3.084 7.443,-4.84 11.883,-4.91 1.604,0.004 3.198,0.245 4.732,0.715 5.779,1.806 10.249,6.418 11.871,12.252 1.3,5.474 -0.276,11.233 -4.182,15.283 l -83.086,100.012 14.879,13.834 c 11.096,10.003 11.154,27.391 0.127,37.469 l -16.295,15.631 56.256,66.443 0.074,0.086 0.066,0.09 c 5.027,6.531 7.432,11.562 4.84,17.94 -3.134,5.969 -8.697,10.29 -15.256,11.852 -0.677,0.091 -1.359,0.136 -2.043,0.137 l -0.004,-0.012 c -4.429,-0.271 -8.61,-2.131 -11.775,-5.24 l -0.131,-0.107 -0.123,-0.111 -65.207,-59.127 -89.897,86.24 c 0,0 -5.334,6.478 -10.971,6.611 z m 178.104,-33.041 c 0.479,-0.002 0.957,-0.033 1.432,-0.096 4.843,-1.333 8.956,-4.54 11.432,-8.91 1.449,-3.563 1.003,-6.457 -4.197,-13.215 l -56.059,-66.219 -26.375,25.303 64.955,58.906 c 2.339,2.415 5.465,3.911 8.813,4.217 v 0.014 z M 192.436,227.402 334.446,57.244 c 2.787,-3.489 4.529,-6.979 3.342,-10.912 -1.161,-4.303 -4.435,-7.718 -8.686,-9.057 -1.081,-0.334 -2.205,-0.504 -3.336,-0.506 -3.208,0.076 -6.27,1.356 -8.576,3.588 l -142.033,135.285 c -11.172,11.172 -9.482,26.02 1.393,36.895 z"/>
-                </g>
-              </svg>
-              <span>arXiv</span>
-            </a>
+          <a href="#replays" class="btn btn-video">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+            </svg>
+            <span data-i18n="btn_video">Video</span>
+          </a>
 
-            <a href="https://github.com/xiaofan4122/Elevator-LIO" target="_blank" rel="noopener" class="btn btn-code">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.97 10.97 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
-              </svg>
-              <span data-i18n="btn_code">Code</span>
-            </a>
-
-            <a href="https://github.com/xiaofan4122/handheld" target="_blank" rel="noopener" class="btn btn-handheld">
-              <img src="static/images/handheld-pixel.png" class="pixel-icon" alt="" aria-hidden="true">
-              <span>Handheld</span>
-            </a>
-
-            <a href="#replays" class="btn btn-video">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
-              </svg>
-              <span data-i18n="btn_video">Video</span>
-            </a>
-
-            <a href="#results" class="btn btn-ghost">
-              <span data-i18n="btn_benchmarks">View Benchmarks</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <polyline points="19 12 12 19 5 12"/>
-              </svg>
-            </a>
-          </div>
+          <a href="#results" class="btn btn-ghost">
+            <span data-i18n="btn_benchmarks">Results</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <polyline points="19 12 12 19 5 12"/>
+            </svg>
+          </a>
         </div>
-
-        <!-- Teaser Video -->
-        <figure class="teaser-stage reveal">
-          <div class="media-bezel media-bezel-dark">
-            <video autoplay muted loop playsinline controls preload="metadata" poster="static/images/Scenarios.png" aria-label="Elevator-LIO cross-floor localization teaser video">
-              <source src="static/videos/main.mp4" type="video/mp4">
-            </video>
-          </div>
-          <figcaption class="stage-caption" data-i18n="teaser_caption">
-            Elevator-LIO explicitly models elevator-induced non-inertial motion for continuous and robust LiDAR-inertial localization across floors.
-          </figcaption>
-        </figure>
-
-        <!-- At-a-Glance Highlights -->
-        <div class="highlights-grid reveal" aria-label="Key experimental highlights">
-          <div class="highlight-card">
-            <span class="highlight-value">20 / 20</span>
-            <span class="highlight-label" data-i18n="hl_1">Elevator Sequences</span>
-          </div>
-          <div class="highlight-card highlight-card-accent">
-            <span class="highlight-value">17 / 20</span>
-            <span class="highlight-label" data-i18n="hl_2">&lt; 1 cm Height Error</span>
-          </div>
-          <div class="highlight-card">
-            <span class="highlight-value">17 / 17</span>
-            <span class="highlight-label" data-i18n="hl_3">Hilti 2022&ndash;23</span>
-          </div>
-          <div class="highlight-card">
-            <span class="highlight-value">50 Hz</span>
-            <span class="highlight-label" data-i18n="hl_4">Orin Nano Real-Time</span>
-          </div>
+      </div>
+      <div class="cover-foot">
+        <div class="scene-caption" aria-live="polite">
+          <span class="scene-number">01</span><span class="scene-rule"></span><span class="scene-name">Campus 3</span>
         </div>
+        <div class="scene-controls" role="group" aria-label="Point cloud views" hidden>
+          <button class="scene-prev" type="button" aria-label="Previous view">
+            <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button class="scene-toggle" type="button" aria-label="Pause motion">
+            <svg viewBox="0 0 24 24" class="pause-icon"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg>
+            <svg viewBox="0 0 24 24" class="play-icon"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
+          </button>
+          <button class="scene-next" type="button" aria-label="Next view">
+            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <a href="#abstract" class="cover-next">
+          <span data-i18n="nav_abstract">Overview</span>
+          <svg viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+        </a>
       </div>
     </section>
 
     <!-- Paper Abstract -->
     <section class="page-section section-soft" id="abstract">
-      <div class="container container-narrow">
-        <div class="section-header">
-          <span class="section-eyebrow" data-i18n="abs_eyebrow">Overview</span>
-          <h2 class="section-title" data-i18n="abs_title">Abstract</h2>
-        </div>
-
-        <div class="abstract-card reveal">
+      <div class="container container-wide">
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <h2 class="section-title" data-i18n="abs_title">How far did the elevator move?</h2>
+            <p data-i18n="intro">The cabin walls look stationary to LiDAR. Elevator‑LIO uses inertial measurements to track the elevator and the robot separately, keeping each floor aligned on one map.</p>
+            <details class="paper-details">
+              <summary data-i18n="full_abstract">Paper abstract</summary>
+              <h3>Elevator-LIO: Robust LiDAR-Inertial Odometry for Multi-Floor Navigation under Elevator-Induced Non-Inertial Motion</h3>
+        <div class="abstract-card">
           <p data-i18n-html="abs_body_html">
             This paper presents <strong class="hl">Elevator-LIO</strong>, a LiDAR-inertial odometry framework that maintains <strong class="hl">continuous robot localization during elevator travel</strong>. A <strong class="hl">mode-dependent iterated error-state Kalman filter</strong> jointly estimates robot motion relative to the cabin and elevator motion in the world frame, and falls back to conventional LIO in ordinary indoor environments. The <strong class="hl">mode manager</strong> detects entry and exit from LiDAR ranging statistics and estimated states. At cabin stops, <strong class="hl">zero-velocity and zero-acceleration updates</strong> suppress accumulated vertical drift. An observability analysis explains how entry conditions and stop-time constraints enable this correction. <strong class="hl">Adaptive voxel downsampling</strong> maintains a stable number of effective points as the scene scale changes. We evaluate <strong class="hl">20 self-collected sequences containing 79 elevator rides</strong>. Localization remains continuous across all sequences, with <strong class="hl">terminal height errors relative to revisited floors below 1 cm in 17 sequences</strong>. Fully automatic operation completes 18 sequences, while Campus1 and Mall1 require manual entry triggers. We also test <strong class="hl">four public M2DGR lift sequences</strong> with automatic mode switching: against independent total-station measurements, absolute net floor-height errors are <strong class="hl">0.073&ndash;0.310 m</strong>. Tests on <strong class="hl">Hilti 2022/2023</strong> show competitive performance in standard indoor scenarios.
           </p>
+        </div>
+            </details>
+          </div>
+        <!-- Teaser Video -->
+        <figure class="teaser-stage reveal">
+          <div class="media-bezel media-bezel-dark">
+            <video muted loop playsinline controls preload="metadata" poster="static/cover/overview.webp" aria-label="Elevator-LIO cross-floor localization teaser video">
+              <source src="static/videos/main.mp4" type="video/mp4">
+            </video>
+          </div>
+        </figure>
+
         </div>
       </div>
     </section>
@@ -258,8 +265,7 @@
     <section class="page-section" id="replays" aria-labelledby="replay-title">
       <div class="container container-wide">
         <div class="section-header">
-          <span class="section-eyebrow" data-i18n="nav_videos">Videos</span>
-          <h2 class="section-title" id="replay-title" data-i18n="replay_title">Mapping Replays</h2>
+          <h2 class="section-title" id="replay-title" data-i18n="replay_title">Mapping replays</h2>
         </div>
         <div class="replay-sources" role="group" aria-label="Recording source"></div>
         <div class="replay-layout">
@@ -282,11 +288,8 @@
     <section class="page-section" id="validation">
       <div class="container container-wide">
         <div class="section-header">
-          <span class="section-eyebrow" data-i18n="val_eyebrow">01 &middot; Cross-Floor Consistency</span>
-          <h2 class="section-title" data-i18n="val_title">Closed-Loop Cross-Floor Validation</h2>
-          <p class="section-lead" data-i18n-html="val_lead_html">
-            This sequence validates cross-floor consistency via <strong>two consecutive closed-loop routes</strong>: the handheld sensor ascends by elevator under aggressive in-cabin motion, returns via the staircase at the opposite end of the building, and closes the loop at the <code>world</code> origin twice.
-          </p>
+          <h2 class="section-title" data-i18n="val_title">Two loops, one starting point</h2>
+          <p class="section-lead" data-i18n-html="val_lead_html">Take the elevator up and the stairs down. Repeat the route to check whether the maps align.</p>
         </div>
 
         <!-- Interactive Clickable Stage Selector -->
@@ -349,7 +352,7 @@
         <!-- Interactive Annotated Video Studio -->
         <figure class="video-studio reveal" id="val-studio">
           <div class="studio-viewport" id="val-viewport">
-            <video id="val-video" muted playsinline preload="metadata" aria-label="Closed-loop cross-floor validation video">
+            <video id="val-video" muted playsinline preload="metadata" poster="static/cover/loop.webp" aria-label="Closed-loop cross-floor validation video">
               <source src="static/videos/cross_validation.mp4" type="video/mp4">
             </video>
 
@@ -428,9 +431,6 @@
             </div>
           </div>
 
-          <figcaption class="stage-caption" data-i18n="val_caption">
-            Interactive closed-loop demo: click to inspect elevator decoupling, exit zero-state updates, and both origin loop closures.
-          </figcaption>
         </figure>
       </div>
     </section>
@@ -439,17 +439,13 @@
     <section class="page-section section-soft" id="dataset">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow" data-i18n="ds_eyebrow">02 &middot; Benchmark Dataset</span>
-          <h2 class="section-title" data-i18n="ds_title">Real-World Elevator Dataset</h2>
+          <h2 class="section-title" data-i18n="ds_title">20 routes, 79 elevator rides</h2>
         </div>
 
         <div class="split-card reveal">
           <div class="split-card-body">
-            <span class="card-kicker" data-i18n="ds_kicker">Data Acquisition Platform</span>
-            <h3 class="card-heading" data-i18n="ds_heading">Handheld Multi-Sensor Rig and Diverse Environments</h3>
-            <p class="card-text" data-i18n="ds_text">
-              We evaluate Elevator-LIO on 20 self-collected real-world sequences with 79 elevator rides, covering Office, Dormitory, Campus, and Mall environments, as well as the public M3DGR Elevator01 benchmark. The sequences include handheld and vehicle-mounted acquisition, large-scale multi-floor mapping, long vertical traversal (up to 138.9&nbsp;m cumulative vertical travel in Dormitory4), dynamic pedestrians, and mirrored elevator interiors.
-            </p>
+            <h3 class="card-heading" data-i18n="ds_heading">Handheld sensor rig</h3>
+            <p class="card-text" data-i18n="ds_text">We recorded handheld and vehicle-mounted runs in offices, dormitories, campuses and malls.</p>
             <div class="spec-chips">
               <span class="spec-chip" data-i18n="ds_chip_1">Mid-360 LiDAR + IMU</span>
               <span class="spec-chip" data-i18n="ds_chip_2">Jetson Orin Nano 4GB</span>
@@ -457,7 +453,7 @@
               <span class="spec-chip" data-i18n="ds_chip_4">4 Scene Types &middot; 79 Rides</span>
             </div>
             <a href="https://github.com/xiaofan4122/handheld" target="_blank" rel="noopener" class="inline-ext-link">
-              <span data-i18n="ds_handheld_link">Open-Source Handheld CAD and PTP Sync Repo</span>
+              <span data-i18n="ds_handheld_link">Hardware and time sync</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="7" y1="17" x2="17" y2="7"/>
                 <polyline points="7 7 17 7 17 17"/>
@@ -475,17 +471,14 @@
                 <span data-i18n="zoom_inspect">Inspect</span>
               </span>
             </div>
-            <figcaption class="figure-caption" data-i18n="ds_rig_caption">
-              Synchronized handheld platform equipped with a Mid360 LiDAR, a Jetson Orin Nano, and an industrial camera for reproducible cross-floor elevator evaluation.
-            </figcaption>
           </figure>
         </div>
 
         <figure class="gallery-card reveal">
           <div class="gallery-card-bar">
             <div>
-              <span class="gallery-card-title" data-i18n="ds_gallery_title">Complete Sequence Gallery (20 Sequences)</span>
-              <span class="gallery-card-sub" data-i18n="ds_gallery_sub">Point cloud map, 3D trajectory, and vertical elevation profile per sequence</span>
+              <span class="gallery-card-title" data-i18n="ds_gallery_title">All 20 routes</span>
+              <span class="gallery-card-sub" data-i18n="ds_gallery_sub">Point clouds, paths and elevation</span>
             </div>
             <button type="button" class="inspect-btn" data-zoom-target="dataset-overview-img">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
@@ -498,9 +491,6 @@
             aria-label="Zoom full dataset overview figure">
             <img id="dataset-overview-img" src="static/images/dataset.jpg" alt="Overview of Elevator-LIO real-world dataset" loading="lazy">
           </div>
-          <figcaption class="gallery-card-caption" data-i18n="ds_gallery_caption">
-            The dataset covers standard, large-scale, long-vertical, and dynamic scenarios, with each sequence visualized by its map, trajectory, and vertical motion profile.
-          </figcaption>
         </figure>
       </div>
     </section>
@@ -509,11 +499,8 @@
     <section class="page-section" id="mapping">
       <div class="container container-wide">
         <div class="section-header">
-          <span class="section-eyebrow" data-i18n="map_eyebrow">03 &middot; Qualitative Mapping</span>
-          <h2 class="section-title" data-i18n="map_title">Representative Cross-Floor Mapping Results</h2>
-          <p class="section-lead" data-i18n="map_lead">
-            Representative real-world sequences show that Elevator-LIO maintains continuous localization across mixed horizontal and vertical motion, producing consistent cross-floor maps in large-scale buildings and remaining stable during long elevator travel.
-          </p>
+          <h2 class="section-title" data-i18n="map_title">Multi-floor maps</h2>
+          <p class="section-lead" data-i18n="map_lead">Dormitory4 spans 22 floors and 138.9 m of vertical travel.</p>
         </div>
 
         <!-- Unified Dark Obsidian LiDAR Showcase (aspect-matched 1.43fr : 1fr) -->
@@ -521,7 +508,7 @@
           <div class="dark-showcase-grid">
             <figure class="dark-figure">
               <div class="dark-figure-head">
-                <span class="dark-tag" data-i18n="map_tag_1">Large-Scale Multi-Floor</span>
+                <span class="dark-tag" data-i18n="map_tag_1">Offices and campuses</span>
                 <span class="dark-meta">Office9 &middot; Campus2 &middot; Campus5</span>
               </div>
               <div class="dark-image-wrap zoomable" role="button" tabindex="0"
@@ -534,14 +521,11 @@
                   <span data-i18n="zoom_map">Zoom Map</span>
                 </span>
               </div>
-              <figcaption class="dark-caption" data-i18n="map_cap_1">
-                Representative office and campus sequences demonstrate large-scale cross-floor mapping across complex buildings, including repeated elevator transitions and trajectory revisits.
-              </figcaption>
             </figure>
 
             <figure class="dark-figure">
               <div class="dark-figure-head">
-                <span class="dark-tag dark-tag-warm" data-i18n="map_tag_2">Long Vertical</span>
+                <span class="dark-tag dark-tag-warm" data-i18n="map_tag_2">Dormitories</span>
                 <span class="dark-meta">Dormitory3 (15F) &middot; Dormitory4 (22F)</span>
               </div>
               <div class="dark-image-wrap zoomable" role="button" tabindex="0"
@@ -554,9 +538,6 @@
                   <span data-i18n="zoom_map">Zoom Map</span>
                 </span>
               </div>
-              <figcaption class="dark-caption" data-i18n="map_cap_2">
-                Dormitory sequences evaluate long-range vertical consistency during repeated floor-by-floor traversal (138.9&nbsp;m cumulative vertical travel in Dormitory4) and direct return to the starting floor.
-              </figcaption>
             </figure>
           </div>
         </div>
@@ -567,12 +548,33 @@
     <section class="page-section section-soft" id="results">
       <div class="container container-wide">
         <div class="section-header">
-          <span class="section-eyebrow" data-i18n="res_eyebrow">04 &middot; Quantitative Evaluation</span>
-          <h2 class="section-title" data-i18n="res_title">Experimental Results</h2>
+          <h2 class="section-title" data-i18n="res_title">Results</h2>
         </div>
 
         <!-- Subsection 1: Baseline Failure Modes -->
-        <div class="result-block reveal">
+        <!-- At-a-Glance Highlights -->
+        <div class="highlights-grid reveal" aria-label="Key experimental highlights">
+          <div class="highlight-card">
+            <span class="highlight-value">20 / 20</span>
+            <span class="highlight-label" data-i18n="hl_1">Continuous routes · 18 automatic</span>
+          </div>
+          <div class="highlight-card highlight-card-accent">
+            <span class="highlight-value">17 / 20</span>
+            <span class="highlight-label" data-i18n="hl_2">Final height error below 1 cm</span>
+          </div>
+          <div class="highlight-card">
+            <span class="highlight-value">17 / 17</span>
+            <span class="highlight-label" data-i18n="hl_3">Hilti sequences completed</span>
+          </div>
+          <div class="highlight-card">
+            <span class="highlight-value">50 Hz</span>
+            <span class="highlight-label" data-i18n="hl_4">LiDAR rate on Jetson Orin Nano</span>
+          </div>
+        </div>
+
+        <details class="research-detail">
+          <summary data-i18n="detail_0">Where other methods lose track</summary>
+          <div class="result-block">
           <div class="failure-showcase">
             <div class="failure-left">
               <div class="failure-intro">
@@ -665,7 +667,10 @@
         </div>
 
         <!-- Subsection 2: Detailed Elevator Ablation Table -->
-        <div class="result-block reveal">
+        </details>
+        <details class="research-detail">
+          <summary data-i18n="detail_1">What each component contributes</summary>
+          <div class="result-block">
           <div class="result-toolbar">
             <div>
               <h3 class="subsection-title" data-i18n="abl_title">Elevator Scenario Ablation Results</h3>
@@ -921,7 +926,10 @@
         </div>
 
         <!-- Subsection 3: Public M3DGR Benchmark & Embedded Runtime -->
-        <div class="result-block reveal">
+        </details>
+        <details class="research-detail">
+          <summary data-i18n="detail_2">M3DGR and onboard runtime</summary>
+          <div class="result-block">
           <div class="two-col-cards">
 
             <!-- M3DGR Elevator01 -->
@@ -1020,7 +1028,10 @@
         </div>
 
         <!-- Subsection 4: Tight vs Loose Coupling & Simulation Perturbations -->
-        <div class="result-block reveal">
+        </details>
+        <details class="research-detail">
+          <summary data-i18n="detail_3">Sensor fusion and simulation</summary>
+          <div class="result-block">
           <div class="two-col-cards">
 
             <!-- Loosely Coupled Baselines -->
@@ -1139,7 +1150,10 @@
         </div>
 
         <!-- Subsection 5: Traditional Inertial Benchmarks (Hilti) -->
-        <div class="result-block reveal">
+        </details>
+        <details class="research-detail">
+          <summary data-i18n="detail_4">Hilti 2022 and 2023</summary>
+          <div class="result-block">
           <div class="result-toolbar">
             <div>
               <h3 class="subsection-title" data-i18n="hilti_title">Standard Inertial Environments (Hilti 2022 / 2023)</h3>
@@ -1333,6 +1347,7 @@
             </p>
           </div>
         </div>
+        </details>
       </div>
     </section>
 
@@ -1340,14 +1355,8 @@
     <section class="page-section" id="method">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow" data-i18n="meth_eyebrow">05 &middot; Methodology</span>
-          <h2 class="section-title" data-i18n="meth_title">Elevator-LIO Overview</h2>
-          <p class="section-lead" data-i18n="meth_lead_1">
-            Elevator-LIO addresses the reference-frame inconsistency that arises when a robot is carried by a moving elevator. Conventional LiDAR-inertial odometry assumes an inertial world frame, whereas inside an elevator the IMU senses elevator-induced motion and the LiDAR mainly observes cabin-relative geometry.
-          </p>
-          <p class="section-lead section-lead-tight" data-i18n="meth_lead_2">
-            The system falls back to standard LIO behavior in ordinary indoor spaces and switches to a non-inertial elevator mode after cabin entry. Its pipeline integrates sensor buffering, static IMU initialization, adaptive LiDAR downsampling, mode-dependent propagation, IESKF-based LiDAR update, exit-stage zero-state correction, and incremental ikd-Tree mapping.
-          </p>
+          <h2 class="section-title" data-i18n="meth_title">How Elevator-LIO works</h2>
+          <p class="section-lead" data-i18n="meth_lead_1">Inside the cabin, the estimator tracks two motions. Each stop provides a zero-velocity and zero-acceleration update that limits vertical drift.</p>
         </div>
 
         <figure class="diagram-card reveal">
@@ -1361,20 +1370,13 @@
               <span data-i18n="zoom_pipe">Inspect Pipeline</span>
             </span>
           </div>
-          <figcaption class="figure-caption" data-i18n="meth_overview_cap">
-            System overview of Elevator-LIO: pre-processing with adaptive downsampling, mode-dependent IESKF state estimation with exit-time zero-state update, and incremental ikd-Tree mapping.
-          </figcaption>
         </figure>
-      </div>
-    </section>
-
-    <!-- Core Mechanisms: Mode-Dependent Propagation & Exit Update -->
-    <section class="page-section section-soft">
-      <div class="container">
+        <details class="research-detail">
+          <summary data-i18n="expand_method">State estimation and elevator mode</summary>
         <div class="mechanisms-stack">
 
           <!-- Mode-Dependent Propagation -->
-          <div class="split-card split-card-wide-media reveal">
+          <div class="split-card split-card-wide-media">
             <div class="split-card-body">
               <span class="card-kicker" data-i18n="prop_kicker">Core State Model</span>
               <h3 class="card-heading" data-i18n="prop_title">Mode-Dependent Propagation</h3>
@@ -1397,7 +1399,7 @@
           </div>
 
           <!-- Exit Update -->
-          <div class="split-card split-card-reversed reveal">
+          <div class="split-card split-card-reversed">
             <figure class="split-card-media">
               <div class="figure-frame zoomable" role="button" tabindex="0"
                 data-caption="Event-triggered exit update: when the elevator stops, zero-velocity and zero-acceleration constraints suppress accumulated vertical drift, followed by displacement re-anchoring and state reset."
@@ -1428,18 +1430,10 @@
           </div>
 
         </div>
-      </div>
-    </section>
-
-    <!-- Supporting Modules -->
-    <section class="page-section" id="modules">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow" data-i18n="mod_eyebrow">06 &middot; System Components</span>
-          <h2 class="section-title" data-i18n="mod_title">Supporting Modules</h2>
-        </div>
-
-        <div class="module-grid reveal">
+        </details>
+        <details class="research-detail">
+          <summary data-i18n="expand_modules">Entry detection and downsampling</summary>
+        <div class="module-grid" id="modules">
           <article class="module-card">
             <div class="module-stage zoomable" role="button" tabindex="0"
               data-caption="Entry and exit trigger managers for elevator mode switching. Flag_Entry is triggered by sustained spatial confinement in LiDAR depth, and Flag_Exit is triggered by the variance pattern of estimated vertical motion."
@@ -1480,6 +1474,7 @@
             </div>
           </article>
         </div>
+        </details>
       </div>
     </section>
 
