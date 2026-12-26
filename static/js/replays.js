@@ -323,26 +323,8 @@
   const last = new Map();
   let active;
 
-  const localPreview = ['localhost', '127.0.0.1', '[::1]', 'anonymous.4open.science'].includes(location.hostname);
   let loading;
   let request = 0;
-
-  // Local previews can lack byte ranges. Read the response incrementally:
-  // the embedded browser can fail on a large response.blob() in one pass.
-  async function loadLocal(video, signal) {
-    const response = await fetch(video.src, {cache: 'no-store', signal});
-    if (response.status !== 200) throw new Error('Video unavailable');
-    const reader = response.body.getReader();
-    const chunks = [];
-    for (;;) {
-      const {done, value} = await reader.read();
-      if (done) break;
-      chunks.push(value);
-    }
-    if (signal.aborted || !video.isConnected) return;
-    const data = new Blob(chunks, {type: 'video/mp4'});
-    video.src = URL.createObjectURL(data);
-  }
 
   function stopLoading() {
     loading?.controller.abort();
@@ -355,11 +337,10 @@
     const id = ++request;
     if (video.poster !== active.opener.href) video.poster = active.opener.href;
     try {
-      if (localPreview && !video.src.startsWith('blob:')) {
+      if (!video.src.startsWith('blob:') && typeof prepareClip === 'function') {
         if (!loading) {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 30000);
-          const ready = loadLocal(video, controller.signal).finally(() => clearTimeout(timer));
+          const ready = prepareClip(video, controller.signal);
           loading = {controller, ready};
           playButton.setAttribute('aria-busy', 'true');
         }

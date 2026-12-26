@@ -1,37 +1,72 @@
-// Simple local preview servers may serve the MP4 without byte-range support.
-// Use a seekable copy on demand for playback and chapter jumps on these servers.
-const playVideoAt = (() => {
+// In the review site's sandbox, native MP4 URLs play but don't support
+// byte ranges. Load only the selected clip as a bundled, seekable asset.
+const prepareClip = (() => {
+  const split = new Set(["cross_validation", "m3dgr-elevator01-v7", "mall2-height", "campus1", "campus2", "community-2", "community-3", "hilti-exp01", "hilti-exp04", "hilti-exp05", "hilti-exp06", "hilti-exp11", "hilti-exp21", "hilti-site1-1", "hilti-site1-5", "m2dgr-lift-01", "m2dgr-lift-02", "m2dgr-lift-03", "m2dgr-lift-04", "mall1", "nufr-snell-3-to-2", "office1", "office2", "office3", "office4", "office5", "office6", "office7"]);
   const pending = new WeakMap();
-  const local = ['localhost', '127.0.0.1', '[::1]', 'anonymous.4open.science'].includes(location.hostname);
-
-  async function prepare(video) {
-    const src = video.currentSrc || video.src || video.querySelector('source').src;
-    const response = await fetch(src, { headers: { Range: 'bytes=0-0' } });
-    if (response.status !== 200) {
-      await response.body?.cancel();
-      return;
-    }
-    const blob = await response.blob();
-    if (!video.isConnected || (video.currentSrc || video.src) !== src) return;
-    video.defaultPlaybackRate = video.playbackRate;
-    video.src = URL.createObjectURL(blob);
+  function loadPart(name, number, signal) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      function cleanup() {
+        script.remove();
+        signal.removeEventListener('abort', fail);
+        clearTimeout(timer);
+        delete script.mediaBytes;
+      }
+      function fail() {
+        cleanup();
+        reject(new Error('Using direct playback'));
+      }
+      const timer = setTimeout(fail, 24000);
+      script.onerror = fail;
+      script.onload = () => {
+        try {
+          if (!script.mediaBytes) throw new Error('Missing media');
+          const raw = atob(script.mediaBytes);
+          const bytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+          resolve(bytes);
+        } catch (error) {
+          reject(error);
+        } finally {
+          cleanup();
+        }
+      };
+      signal.addEventListener('abort', fail, {once: true});
+      script.src = 'static/media/' + name + '-' + number + '.js';
+      document.head.append(script);
+    });
   }
-
-  return async (video, seconds) => {
-    if (local && !video.src.startsWith('blob:')) {
-      if (!pending.has(video)) pending.set(video, prepare(video).catch(() => {}));
-      await pending.get(video);
+  async function load(video, signal) {
+    const src = video.src || video.querySelector('source')?.src;
+    if (!src || src.startsWith('blob:')) return;
+    const name = src.split('/').pop().replace(/\.mp4$/, '');
+    const jobs = [loadPart(name, 0, signal)];
+    if (split.has(name)) jobs.push(loadPart(name, 1, signal));
+    const parts = await Promise.all(jobs);
+    if (!video.isConnected || signal.aborted) return;
+    video.defaultPlaybackRate = video.playbackRate;
+    video.src = URL.createObjectURL(new Blob(parts, {type: 'video/mp4'}));
+  }
+  return function prepare(video, signal = new AbortController().signal) {
+    if (!pending.has(video)) {
+      const ready = load(video, signal).catch(() => pending.delete(video));
+      pending.set(video, ready);
     }
-    if (!video.isConnected || video.closest('[hidden]')) return false;
-    if (Number.isFinite(seconds)) video.currentTime = seconds;
-    try {
-      await video.play();
-      return true;
-    } catch {
-      return false;
-    }
+    return pending.get(video);
   };
 })();
+
+async function playVideoAt(video, seconds) {
+  await prepareClip(video);
+  if (!video.isConnected || video.closest('[hidden]')) return false;
+  if (Number.isFinite(seconds)) video.currentTime = seconds;
+  try {
+    await video.play();
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 (() => {
   'use strict';
@@ -318,7 +353,7 @@ const playVideoAt = (() => {
 
     function togglePlay() {
       if (valVideo.paused) {
-        valVideo.play().catch(() => {});
+        playVideoAt(valVideo);
       } else {
         valVideo.pause();
       }
