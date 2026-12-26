@@ -357,7 +357,7 @@
       stopLoading();
       if (error.name !== 'AbortError') console.warn('Replay could not start', error);
       // A pause or a second seek can interrupt play(). Never cover usable controls.
-      if (!video.controls || video.error) {
+      if (!video.controls || video.error || error.name === 'NotAllowedError') {
         video.controls = false;
         playButton.hidden = false;
       }
@@ -470,7 +470,12 @@
       active = item;
       last.set(item.source, id);
     }
-    if (updateHash) history.replaceState(history.state, '', '#' + id);
+    if (updateHash) {
+      const url = new URL(location.href);
+      url.searchParams.delete('video');
+      url.hash = id;
+      history.replaceState(history.state, '', url);
+    }
     if (play) playSelected();
   }
 
@@ -504,16 +509,25 @@
     playSelected(Number(menu.value));
     menu.selectedIndex = 0;
   });
-  function followLink() {
-    const id = location.hash.slice(1);
-    if (!items.has(id)) return;
-    select(id);
+  // README links have a real section anchor even before scripts run.
+  // Keep the existing #mall2, #m3dgr and other shared clip links working.
+  function followLink(initial = false) {
+    const hash = location.hash.slice(1);
+    const linked = initial && (hash === 'replays' || !hash)
+      ? new URLSearchParams(location.search).get('video') : null;
+    const id = linked || hash;
+    if (!items.has(id)) return false;
+    select(id, false, Boolean(linked));
     document.querySelector('.teaser-stage video')?.pause();
     section.scrollIntoView({block:'start', behavior:'instant'});
+    return true;
   }
-  window.addEventListener('hashchange', followLink);
-  if (items.has(location.hash.slice(1))) followLink();
-  else select('mall2');
+  window.addEventListener('hashchange', () => followLink());
+  // cover.js collapses the abstract above us. Wait for all deferred scripts
+  // so the scroll position also works in browsers without scroll anchoring.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!followLink(true)) select('mall2');
+  }, {once:true});
   document.addEventListener('play', event => {
     if (event.target.tagName !== 'VIDEO' || event.target.classList.contains('cloud-film')) return;
     document.querySelectorAll('video:not(.cloud-film)').forEach(video => {
